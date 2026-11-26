@@ -14,6 +14,7 @@ import {
   schema,
   sql,
 } from "@agenteschat/db";
+import { rebrand } from "@agenteschat/i18n/brand";
 import { formatMoneyUsd } from "@agenteschat/i18n/format";
 import { appLocale, localeInfo } from "@agenteschat/i18n/locale";
 import { deepMerge } from "@agenteschat/i18n/tree";
@@ -62,7 +63,7 @@ const { users, organizations, organizationInvitations, agents, approvals, channe
 const SENDER_NAME = "agentes.chat";
 
 /** The sender when `EMAIL_FROM` is unset, at this server's host (`loadConfig` sets the Cloud's: ping@agentes.chat). */
-export const defaultEmailFrom = (publicUrl: string) => `${SENDER_NAME} <ping@${new URL(publicUrl).hostname}>`;
+export const defaultEmailFrom = (publicUrl: string) => `${rebrand(SENDER_NAME)} <ping@${new URL(publicUrl).hostname}>`;
 
 /** A stored or chosen language as an email locale: any registry language ("pt-PT" reads pt-BR), else English. */
 export const emailLocale = (value: unknown): EmailLocale =>
@@ -1266,7 +1267,16 @@ export function renderEmail(
 ) {
   const sender = URL.canParse(art.home) && !isAgentesCloud(art.home) ? new URL(art.home).host : null;
   const doc = docOf(t, sender);
-  return { subject: doc.subject, preheader: doc.preheader, ...renderDoc(doc, art) };
+  const out = renderDoc(doc, art);
+  // The product's name becomes the brand's in what the reader gets (some words are functions, so it is swapped
+  // here, in what they wrote); addresses stay.
+  return {
+    ...out,
+    subject: rebrand(doc.subject),
+    preheader: rebrand(doc.preheader),
+    html: rebrand(out.html),
+    text: rebrand(out.text),
+  };
 }
 
 /**

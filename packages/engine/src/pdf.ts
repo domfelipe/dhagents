@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { parseTrueType, type TrueTypeFont } from "./ttf";
 
 /**
@@ -524,7 +525,7 @@ function writePdf(pages: string[][], title: string): Uint8Array {
       ),
     );
   }
-  const info = add(`<< /Title (${escapePdfString(title)}) /Producer (agentes.chat) >>`);
+  const info = add(`<< /Title (${escapePdfString(title)}) /Producer (${BRAND.name}) >>`);
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
   objects[pagesId - 1] =
     `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;

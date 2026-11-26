@@ -14,6 +14,7 @@ import {
   schema,
   sql,
 } from "@agenteschat/db";
+import { rebrand } from "@agenteschat/i18n/brand";
 import { isAppLocale, localeInfo } from "@agenteschat/i18n/locale";
 import type { ModelMessage, SystemBlock } from "@agenteschat/providers";
 import { agentStyleLine, isAgentStyle } from "./agent-style";
@@ -1586,7 +1587,8 @@ export async function buildRunContext(
   const systemChars = system.reduce((n, b) => n + b.text.length, 0);
 
   return {
-    system,
+    // The product's name becomes the brand's in what the agent is told. What was found for the trigger is its own.
+    system: system.map((block) => (block.found ? block : { ...block, text: rebrand(block.text) })),
     messages: toTurns(history, agent.id, names, trigger.id, {
       origins,
       canAddAgents: channel.kind === "channel",
