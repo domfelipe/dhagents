@@ -1,8 +1,22 @@
-import { expect, test } from "bun:test";
-import { KEEP_KEYS, rebrand, rebrandTree } from "../src/brand";
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { BRAND, KEEP_KEYS, rebrand, rebrandTree, setBrandSwap } from "../src/brand";
 import { en } from "../src/en";
 import { STRINGS } from "../src/index";
 import { leaves } from "./leaves";
+
+// Upstream's tests run with the brand off (scripts/dhagents/test-preload.ts): the fork's turn it on for themselves.
+beforeAll(() => setBrandSwap(true));
+afterAll(() => setBrandSwap(false));
+
+test("with the brand off, every text and entry is as upstream wrote it", () => {
+  setBrandSwap(false);
+  expect(rebrand("O agentes.chat não abriu")).toBe("O agentes.chat não abriu");
+  expect(BRAND.name).toBe("agentes.chat");
+  expect(BRAND.apps).toBe(true);
+  setBrandSwap(true);
+  expect(BRAND.name).toBe("DHAgents");
+  expect(BRAND.apps).toBe(false);
+});
 
 test("the product's name becomes the brand's", () => {
   expect(rebrand("A new version of agentes.chat is out.")).toBe("A new version of DHAgents is out.");
@@ -41,4 +55,11 @@ test("the tree given is not changed", () => {
   const before = JSON.stringify(en);
   rebrandTree(en, KEEP_KEYS);
   expect(JSON.stringify(en)).toBe(before);
+});
+
+test("a part with nothing to swap is the same object", () => {
+  const tree = { plain: { text: ["No name here"] }, named: { text: "Open agentes.chat" } };
+  const out = rebrandTree(tree);
+  expect(out.plain).toBe(tree.plain);
+  expect(out.named).toEqual({ text: "Open DHAgents" });
 });

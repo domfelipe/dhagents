@@ -1,24 +1,64 @@
 [
-  { "glob": "docs/**", "class": "fora-da-v1", "note": "Upstream's decision records and design notes" },
-  { "glob": "**/*.test.ts", "class": "fora-da-v1", "note": "Tests" },
-  { "glob": "**/*.test.tsx", "class": "fora-da-v1", "note": "Tests" },
-  { "glob": "**/test/**", "class": "fora-da-v1", "note": "Tests and their fixtures" },
-  { "glob": "apps/mobile/**", "class": "fora-da-v1", "note": "No phone app carries this brand" },
-  { "glob": "apps/desktop/**", "class": "fora-da-v1", "note": "No desktop app carries this brand" },
+  {
+    "glob": "docs/**",
+    "class": "fora-da-v1",
+    "note": "Upstream's decision records and design notes"
+  },
+  {
+    "glob": "**/*.test.ts",
+    "class": "fora-da-v1",
+    "note": "Tests"
+  },
+  {
+    "glob": "**/*.test.tsx",
+    "class": "fora-da-v1",
+    "note": "Tests"
+  },
+  {
+    "glob": "**/test/**",
+    "class": "fora-da-v1",
+    "note": "Tests and their fixtures"
+  },
+  {
+    "glob": "apps/mobile/**",
+    "class": "fora-da-v1",
+    "note": "No phone app carries this brand"
+  },
+  {
+    "glob": "apps/desktop/**",
+    "class": "fora-da-v1",
+    "note": "No desktop app carries this brand"
+  },
   {
     "glob": ".github/**",
     "class": "fora-da-v1",
     "note": "Upstream's workflows and templates; DHAgents has its own workflow"
   },
-  { "glob": ".claude/**", "class": "fora-da-v1", "note": "Upstream's agent skills" },
-  { "glob": ".impeccable/**", "class": "fora-da-v1", "note": "Upstream's design tooling" },
+  {
+    "glob": ".claude/**",
+    "class": "fora-da-v1",
+    "note": "Upstream's agent skills"
+  },
+  {
+    "glob": ".impeccable/**",
+    "class": "fora-da-v1",
+    "note": "Upstream's design tooling"
+  },
   {
     "glob": "packages/setup/**",
     "class": "fora-da-v1",
     "note": "Upstream's one-command installer; DHAgents installs from its own scripts"
   },
-  { "glob": "deploy/coolify/**", "class": "fora-da-v1", "note": "Upstream's Coolify template" },
-  { "glob": "packages/engine/eval/**", "class": "fora-da-v1", "note": "Model evaluations" },
+  {
+    "glob": "deploy/coolify/**",
+    "class": "fora-da-v1",
+    "note": "Upstream's Coolify template"
+  },
+  {
+    "glob": "packages/engine/eval/**",
+    "class": "fora-da-v1",
+    "note": "Model evaluations"
+  },
   {
     "glob": "apps/server/runner/**",
     "class": "fora-da-v1",
@@ -29,22 +69,62 @@
     "class": "fora-da-v1",
     "note": "Terms and privacy of upstream's cloud, linked only with TERMS_URL and PRIVACY_URL"
   },
-  { "glob": "CLA.md", "class": "fora-da-v1", "note": "Upstream's contributor agreement" },
-  { "glob": "CLAUDE.md", "class": "fora-da-v1", "note": "Rules for working in the repository" },
-  { "glob": "CODE_OF_CONDUCT.md", "class": "fora-da-v1" },
-  { "glob": "CONTRIBUTING.md", "class": "fora-da-v1" },
-  { "glob": "SECURITY.md", "class": "fora-da-v1" },
-  { "glob": "SELF_HOSTING.md", "class": "fora-da-v1", "note": "Upstream's install guide" },
-  { "glob": "SUPPORT.md", "class": "fora-da-v1" },
-  { "glob": "install.sh", "class": "fora-da-v1", "note": "Upstream's installer" },
-  { "glob": "deploy/deploy.sh", "class": "fora-da-v1", "note": "Upstream's deploy script" },
+  {
+    "glob": "CLA.md",
+    "class": "fora-da-v1",
+    "note": "Upstream's contributor agreement"
+  },
+  {
+    "glob": "CLAUDE.md",
+    "class": "fora-da-v1",
+    "note": "Rules for working in the repository"
+  },
+  {
+    "glob": "CODE_OF_CONDUCT.md",
+    "class": "fora-da-v1"
+  },
+  {
+    "glob": "CONTRIBUTING.md",
+    "class": "fora-da-v1"
+  },
+  {
+    "glob": "SECURITY.md",
+    "class": "fora-da-v1"
+  },
+  {
+    "glob": "SELF_HOSTING.md",
+    "class": "fora-da-v1",
+    "note": "Upstream's install guide"
+  },
+  {
+    "glob": "SUPPORT.md",
+    "class": "fora-da-v1"
+  },
+  {
+    "glob": "install.sh",
+    "class": "fora-da-v1",
+    "note": "Upstream's installer"
+  },
+  {
+    "glob": "deploy/deploy.sh",
+    "class": "fora-da-v1",
+    "note": "Upstream's deploy script"
+  },
   {
     "glob": "apps/web/src/pages/GalleryPage.tsx",
     "class": "fora-da-v1",
     "note": "Component gallery, development only"
   },
-  { "glob": "apps/web/src/pages/Desktop*.tsx", "class": "fora-da-v1", "note": "Pages the desktop app opens" },
-  { "glob": "apps/web/src/pages/LegalPage.tsx", "class": "fora-da-v1", "note": "Page of the legal texts above" },
+  {
+    "glob": "apps/web/src/pages/Desktop*.tsx",
+    "class": "fora-da-v1",
+    "note": "Pages the desktop app opens"
+  },
+  {
+    "glob": "apps/web/src/pages/LegalPage.tsx",
+    "class": "fora-da-v1",
+    "note": "Page of the legal texts above"
+  },
   {
     "glob": "packages/engine/src/**",
     "class": "interno",
@@ -55,27 +135,69 @@
     "class": "interno",
     "note": "API reference text, protocol names, user agents"
   },
-  { "glob": "apps/server/src/operator/**", "class": "interno", "note": "Operator API reference" },
-  { "glob": "apps/server/src/surface/app.ts", "class": "interno", "note": "API reference title" },
-  { "glob": "apps/server/src/app.ts", "class": "interno", "note": "API reference title" },
+  {
+    "glob": "apps/server/src/operator/**",
+    "class": "interno",
+    "note": "Operator API reference"
+  },
+  {
+    "glob": "apps/server/src/surface/app.ts",
+    "class": "interno",
+    "note": "API reference title"
+  },
+  {
+    "glob": "apps/server/src/app.ts",
+    "class": "interno",
+    "note": "API reference title"
+  },
   {
     "glob": "apps/server/src/native.ts",
     "class": "interno",
     "note": "The server without Docker, which DHAgents does not ship"
   },
-  { "glob": "apps/server/src/owner-claim.ts", "class": "interno", "note": "Advisory lock name" },
-  { "glob": "apps/server/src/start.ts", "class": "interno", "note": "Server log lines" },
-  { "glob": "apps/server/scripts/**", "class": "interno" },
-  { "glob": "packages/engine/scripts/**", "class": "interno" },
+  {
+    "glob": "apps/server/src/owner-claim.ts",
+    "class": "interno",
+    "note": "Advisory lock name"
+  },
+  {
+    "glob": "apps/server/src/start.ts",
+    "class": "interno",
+    "note": "Server log lines"
+  },
+  {
+    "glob": "apps/server/scripts/**",
+    "class": "interno"
+  },
+  {
+    "glob": "packages/engine/scripts/**",
+    "class": "interno"
+  },
   {
     "glob": "packages/adapters/src/**",
     "class": "interno",
     "note": "Connection names, key derivation, user agents, text for agents"
   },
-  { "glob": "packages/db/**", "class": "interno", "note": "Database function and lock names" },
-  { "glob": "packages/providers/src/**", "class": "interno", "note": "User agents sent to model providers" },
-  { "glob": "packages/client/src/api/types.ts", "class": "interno", "note": "Generated from the API" },
-  { "glob": "packages/client/src/lib/secret-box.ts", "class": "interno", "note": "Key derivation" },
+  {
+    "glob": "packages/db/**",
+    "class": "interno",
+    "note": "Database function and lock names"
+  },
+  {
+    "glob": "packages/providers/src/**",
+    "class": "interno",
+    "note": "User agents sent to model providers"
+  },
+  {
+    "glob": "packages/client/src/api/types.ts",
+    "class": "interno",
+    "note": "Generated from the API"
+  },
+  {
+    "glob": "packages/client/src/lib/secret-box.ts",
+    "class": "interno",
+    "note": "Key derivation"
+  },
   {
     "glob": "packages/client/src/lib/server.ts",
     "class": "interno",
@@ -86,81 +208,232 @@
     "class": "interno",
     "note": "The bundle format name and the names of files other apps export"
   },
-  { "glob": "apps/web/src/components/Import*.tsx", "class": "interno", "note": "The bundle source id" },
-  { "glob": "apps/web/src/lib/import-flow.ts", "class": "interno", "note": "The bundle source id" },
-  { "glob": "apps/web/src/lib/workspace-export.ts", "class": "interno", "note": "Export file name" },
+  {
+    "glob": "apps/web/src/components/Import*.tsx",
+    "class": "interno",
+    "note": "The bundle source id"
+  },
+  {
+    "glob": "apps/web/src/lib/import-flow.ts",
+    "class": "interno",
+    "note": "The bundle source id"
+  },
+  {
+    "glob": "apps/web/src/lib/workspace-export.ts",
+    "class": "interno",
+    "note": "Export file name"
+  },
   {
     "glob": "apps/web/src/lib/workspaces.ts",
     "class": "interno",
     "note": "Label of upstream's cloud server, which no DHAgents install lists"
   },
-  { "glob": "apps/web/src/lib/desktop.ts", "class": "interno", "note": "The desktop app's link scheme" },
-  { "glob": "apps/web/src/components/*.css", "class": "interno", "note": "Style comments" },
-  { "glob": "packages/ui/src/styles/components.css", "class": "interno", "note": "Style comment" },
-  { "glob": "packages/ui/src/sky/workspace.ts", "class": "interno", "note": "Upstream's own hosts" },
-  { "glob": "packages/i18n/glossary.json", "class": "interno", "note": "Translators' glossary" },
-  { "glob": "scripts/**", "class": "interno", "note": "Build and check scripts, this scan included" },
-  { "glob": "Dockerfile", "class": "interno", "note": "Comments" },
-  { "glob": "bun.lock", "class": "interno" },
-  { "glob": "package.json", "class": "interno", "note": "The workspace's package name" },
-  { "glob": "packages/config/src/schema.ts", "class": "ambiente", "note": "SOURCE_URL's default changes in task 7" },
+  {
+    "glob": "apps/web/src/lib/desktop.ts",
+    "class": "interno",
+    "note": "The desktop app's link scheme"
+  },
+  {
+    "glob": "apps/web/src/components/*.css",
+    "class": "interno",
+    "note": "Style comments"
+  },
+  {
+    "glob": "packages/ui/src/styles/components.css",
+    "class": "interno",
+    "note": "Style comment"
+  },
+  {
+    "glob": "packages/ui/src/sky/workspace.ts",
+    "class": "interno",
+    "note": "Upstream's own hosts"
+  },
+  {
+    "glob": "packages/i18n/glossary.json",
+    "class": "interno",
+    "note": "Translators' glossary"
+  },
+  {
+    "glob": "scripts/**",
+    "class": "interno",
+    "note": "Build and check scripts, this scan included"
+  },
+  {
+    "glob": "Dockerfile",
+    "class": "interno",
+    "note": "Comments"
+  },
+  {
+    "glob": "bun.lock",
+    "class": "interno"
+  },
+  {
+    "glob": "package.json",
+    "class": "interno",
+    "note": "The workspace's package name"
+  },
+  {
+    "glob": "apps/web/src/i18n/index.ts",
+    "class": "interno",
+    "note": "The name the tab titles are searched for, swapped for the brand there"
+  },
+  {
+    "glob": "apps/server/src/auth.ts",
+    "class": "interno",
+    "note": "The phone app link scheme"
+  },
+  {
+    "glob": "packages/i18n/src/brand.ts",
+    "class": "interno",
+    "note": "The name being swapped"
+  },
+  {
+    "glob": "packages/config/src/schema.ts",
+    "class": "ambiente",
+    "note": "SOURCE_URL's default changes in task 7"
+  },
   {
     "glob": "packages/config/src/index.ts",
     "class": "ambiente",
     "note": "EMAIL_FROM's default and upstream's own hosts"
   },
-  { "glob": ".env.example", "class": "ambiente" },
+  {
+    "glob": ".env.example",
+    "class": "ambiente"
+  },
   {
     "glob": "docker-compose.yml",
     "class": "ambiente",
     "note": "AGENTES_IMAGE and AGENTES_BACKUP_IMAGE name the DHAgents images"
   },
-  { "glob": "deploy/backup/backup.sh", "class": "ambiente", "note": "A log line of the backup image" },
-  { "glob": "LICENSE", "class": "atribuicao" },
-  { "glob": "NOTICE", "class": "atribuicao", "note": "Gains a DHAgents block in task 7; upstream's lines stay" },
-  { "glob": "TRADEMARKS.md", "class": "atribuicao" },
-  { "glob": "COMMERCIAL.md", "class": "atribuicao" },
-  { "glob": "packages/setup/LICENSE", "class": "atribuicao" },
-  { "glob": "deploy/speech/NOTICE", "class": "atribuicao" },
-  { "glob": "packages/i18n/src/en.ts", "class": "borda", "edge": "web-strings" },
-  { "glob": "packages/i18n/src/pt-BR.ts", "class": "borda", "edge": "web-strings" },
-  { "glob": "packages/i18n/src/locales/**", "class": "borda", "edge": "web-strings" },
-  { "glob": "packages/i18n/src/help/**", "class": "borda", "edge": "help" },
-  { "glob": "packages/engine/src/email/words/**", "class": "borda", "edge": "email" },
-  { "glob": "packages/engine/src/context.ts", "class": "borda", "edge": "prompt" },
-  { "glob": "apps/web/*.html", "class": "borda", "edge": "html" },
-  { "glob": "apps/web/public/*.html", "class": "borda", "edge": "html" },
-  { "glob": "apps/web/src/i18n/index.ts", "class": "editado", "task": 3, "note": "The name in the tab title" },
-  { "glob": "apps/web/public/manifest.webmanifest", "class": "editado", "task": 3, "note": "Installed web app's name" },
-  { "glob": "apps/web/public/sw.js", "class": "editado", "task": 3, "note": "Title of a push with none" },
   {
-    "glob": "packages/client/src/lib/import/agenteschat.ts",
-    "class": "editado",
-    "task": 3,
-    "note": "Prompt the person pastes into another AI app"
+    "glob": "deploy/backup/backup.sh",
+    "class": "ambiente",
+    "note": "A log line of the backup image"
   },
   {
-    "glob": "packages/client/src/lib/import/computer.ts",
-    "class": "editado",
-    "task": 3,
-    "note": "Prompt the person pastes into another AI app"
+    "glob": "LICENSE",
+    "class": "atribuicao"
   },
-  { "glob": "packages/engine/src/email.ts", "class": "editado", "task": 4, "note": "Sender name" },
-  { "glob": "packages/engine/src/email/layout.ts", "class": "editado", "task": 4, "note": "Logo's alt text" },
-  { "glob": "apps/server/src/auth.ts", "class": "editado", "task": 4, "note": "App name the sign-in library shows" },
-  { "glob": "packages/ui/src/components/Logo.tsx", "class": "editado", "task": 6, "note": "The logo and its label" },
-  { "glob": "packages/ui/src/components/HostingScene.tsx", "class": "editado", "task": 6, "note": "Brand avatar" },
-  { "glob": "apps/web/src/components/Standing.tsx", "class": "editado", "task": 6, "note": "Brand avatar" },
+  {
+    "glob": "NOTICE",
+    "class": "atribuicao",
+    "note": "Gains a DHAgents block in task 7; upstream's lines stay"
+  },
+  {
+    "glob": "TRADEMARKS.md",
+    "class": "atribuicao"
+  },
+  {
+    "glob": "COMMERCIAL.md",
+    "class": "atribuicao"
+  },
+  {
+    "glob": "packages/setup/LICENSE",
+    "class": "atribuicao"
+  },
+  {
+    "glob": "deploy/speech/NOTICE",
+    "class": "atribuicao"
+  },
+  {
+    "glob": "packages/i18n/src/en.ts",
+    "class": "borda",
+    "edge": "web-strings"
+  },
+  {
+    "glob": "packages/i18n/src/pt-BR.ts",
+    "class": "borda",
+    "edge": "web-strings"
+  },
+  {
+    "glob": "packages/i18n/src/locales/**",
+    "class": "borda",
+    "edge": "web-strings"
+  },
+  {
+    "glob": "packages/i18n/src/help/**",
+    "class": "borda",
+    "edge": "help"
+  },
+  {
+    "glob": "packages/engine/src/email/words/**",
+    "class": "borda",
+    "edge": "email"
+  },
+  {
+    "glob": "packages/engine/src/context.ts",
+    "class": "borda",
+    "edge": "prompt"
+  },
+  {
+    "glob": "apps/web/*.html",
+    "class": "borda",
+    "edge": "html"
+  },
+  {
+    "glob": "apps/web/public/*.html",
+    "class": "borda",
+    "edge": "html"
+  },
+  {
+    "glob": "apps/web/public/manifest.webmanifest",
+    "class": "borda",
+    "edge": "build"
+  },
+  {
+    "glob": "apps/web/public/sw.js",
+    "class": "borda",
+    "edge": "build"
+  },
+  {
+    "glob": "packages/ui/src/components/Logo.tsx",
+    "class": "editado",
+    "task": 6,
+    "note": "The logo and its label"
+  },
+  {
+    "glob": "packages/ui/src/components/HostingScene.tsx",
+    "class": "editado",
+    "task": 6,
+    "note": "Brand avatar"
+  },
+  {
+    "glob": "apps/web/src/components/Standing.tsx",
+    "class": "editado",
+    "task": 6,
+    "note": "Brand avatar"
+  },
   {
     "glob": "apps/web/src/pages/{Auth,Connecting,EmailUndo,Invite,Owner,ResetPassword,Surface}Page.tsx",
     "class": "editado",
     "task": 6,
     "note": "Brand avatar"
   },
-  { "glob": "README.md", "class": "editado", "task": 7, "note": "Replaced by the DHAgents README" },
-  { "glob": "packages/client/src/lib/about.ts", "class": "editado", "task": 7, "note": "Source link in About" },
-  { "glob": "packages/i18n/src/docs.ts", "class": "editado", "task": 8, "note": "Help and download links" },
-  { "glob": "packages/client/src/lib/errors.ts", "class": "editado", "task": 8, "note": "Contact address" },
+  {
+    "glob": "README.md",
+    "class": "editado",
+    "task": 7,
+    "note": "Replaced by the DHAgents README"
+  },
+  {
+    "glob": "packages/client/src/lib/about.ts",
+    "class": "editado",
+    "task": 7,
+    "note": "Source link in About"
+  },
+  {
+    "glob": "packages/i18n/src/docs.ts",
+    "class": "editado",
+    "task": 8,
+    "note": "Help and download links"
+  },
+  {
+    "glob": "packages/client/src/lib/errors.ts",
+    "class": "editado",
+    "task": 8,
+    "note": "Contact address"
+  },
   {
     "glob": "packages/client/src/lib/app-clients.ts",
     "class": "editado",

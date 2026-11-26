@@ -1,5 +1,6 @@
 import { type LocaleState, useLocaleSync } from "@agenteschat/client/lib/locale-sync";
 import { resources } from "@agenteschat/i18n";
+import { BRAND, KEEP_KEYS, rebrandTree } from "@agenteschat/i18n/brand";
 import { loadStrings } from "@agenteschat/i18n/load";
 import {
   type AppLocale,
@@ -176,7 +177,9 @@ export async function loadI18n(lng: LocaleCode): Promise<I18n> {
   const instance = i18n.createInstance();
   void instance.use(initReactI18next).init({
     ...options(lng),
-    resources: Object.fromEntries(codes.map((code, i) => [code, { translation: strings[i] ?? {} }])),
+    resources: Object.fromEntries(
+      codes.map((code, i) => [code, { translation: rebrandTree(strings[i] ?? {}, KEEP_KEYS) }]),
+    ),
   });
   return instance;
 }
@@ -186,14 +189,15 @@ const PRODUCT_NAME = "agentes.chat";
 let tabBrand: string | null = null;
 let retitle = () => {};
 const branded = (title: string) => {
-  const brand = tabBrand;
-  return brand ? title.replaceAll(PRODUCT_NAME, () => brand) : title;
+  const brand = tabBrand ?? BRAND.name;
+  // A title names the product as upstream wrote it or, once its strings are loaded, as this brand.
+  return title.replaceAll(PRODUCT_NAME, () => brand).replaceAll(BRAND.name, () => brand);
 };
 
 /** Every tab title from now on names `name` where it names the product (a registered host's pages, ADR 0194). */
 export function brandTabTitle(name: string) {
   // A name holding the product's own would be replaced again on every change.
-  tabBrand = name.includes(PRODUCT_NAME) ? null : name;
+  tabBrand = name.includes(PRODUCT_NAME) || name.includes(BRAND.name) ? null : name;
   retitle();
 }
 
