@@ -4,3 +4,16 @@
 # migrations hash differently from every other build's, so these files are LF everywhere.
 packages/db/migrations/*.sql text eol=lf
 packages/db/migrations/meta/*.json text eol=lf
+
+# DHAgents keeps its own README and brand images when it merges from upstream. A clone that merges
+# needs `git config merge.ours.driver true` once (docs/dhagents/inventory.md).
+README.md merge=ours
+apps/web/public/favicon.ico merge=ours
+apps/web/public/favicon.svg merge=ours
+apps/web/public/apple-touch-icon.png merge=ours
+apps/web/public/icon-*.png merge=ours
+apps/web/public/og.png merge=ours
+apps/web/public/push-badge.png merge=ours
+apps/web/public/app-icons/** merge=ours
+apps/web/public/email/logo-*.png merge=ours
+apps/web/public/email/mark.png merge=ours
