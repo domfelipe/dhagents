@@ -6,7 +6,7 @@ const read = (file: string) => Bun.file(new URL(file, import.meta.url)).text();
 /** The variables a theme's rule sets in dhagents.css, by name. */
 async function theme(name: "light" | "dark"): Promise<Record<string, string>> {
   const vars: Record<string, string> = {};
-  for (const [, selector, body] of (await read("../src/dhagents.css")).matchAll(/([^{}]+)\{([^{}]*)\}/g))
+  for (const [, selector, body] of (await read("../theme/dhagents.css")).matchAll(/([^{}]+)\{([^{}]*)\}/g))
     if (selector?.includes(`[data-theme="${name}"]`))
       for (const [, key, value] of (body ?? "").matchAll(/(--[\w-]+):\s*([^;]+);/g))
         if (key && value) vars[key] = value;
@@ -59,10 +59,10 @@ test("the page is the theme's colour before the app's styles load", async () => 
 });
 
 test("the fonts the theme names are files of the app, each with its license", async () => {
-  const css = await read("../src/dhagents.css");
+  const css = await read("../theme/dhagents.css");
   const files = [...css.matchAll(/url\("\.\/(fonts\/dhagents\/[^"]+)"\)/g)].map(([, file]) => file as string);
   expect(files.length).toBe(4);
   for (const file of [...files, "fonts/dhagents/OFL-spacegrotesk.txt", "fonts/dhagents/OFL-instrumentserif.txt"])
-    expect([file, await Bun.file(new URL(`../src/${file}`, import.meta.url)).exists()]).toEqual([file, true]);
+    expect([file, await Bun.file(new URL(`../theme/${file}`, import.meta.url)).exists()]).toEqual([file, true]);
   expect(css).not.toMatch(/https?:\/\//);
 });

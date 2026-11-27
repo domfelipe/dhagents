@@ -34,7 +34,7 @@ Upstream's files stay as upstream wrote them wherever possible, so its updates m
 where words and pictures leave the app:
 
 - `packages/i18n/src/brand.ts`: the name, and the one switch that turns the brand on (upstream's tests run with it off).
-- `apps/web/src/dhagents.css`: colors, typefaces and corners, over the design system's variables.
+- `apps/web/theme/dhagents.css`: colors, typefaces and corners, over the design system's variables.
 - `packages/ui/src/brand/`: the mark and the agents' body shape.
 - `apps/web/brand/`: icons and email pictures, made by `bun scripts/dhagents/icons.mjs` and copied over the build.
 - `apps/web/vite-brand.ts`: the pages and files a build copies as they are.

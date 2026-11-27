@@ -99,4 +99,4 @@ longer point at agentes.chat's own; the server's behavior is not changed.
 Source code: https://github.com/domfelipe/dhagents
 
 Typefaces added: Space Grotesk and Instrument Serif, each under the SIL Open
-Font License 1.1 (apps/web/src/fonts/dhagents/).
+Font License 1.1 (apps/web/theme/fonts/dhagents/).
