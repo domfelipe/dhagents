@@ -12,6 +12,8 @@ on:
     branches: [main]
     tags: ["dh-v*"]
   pull_request:
+  # By hand: the first run, after upstream's workflows are disabled, and any rerun.
+  workflow_dispatch:
 
 permissions:
   contents: read
