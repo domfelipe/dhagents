@@ -1,4 +1,5 @@
 import { countUsers, HOST_LOGO_PATH, hostLogoFile, hostLook, isAgentesCloud } from "@agenteschat/engine";
+import { brandSource } from "@agenteschat/i18n/brand";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { authUiConfig, signupOpen } from "../auth";
 import { apiError } from "../http/errors";
@@ -73,7 +74,7 @@ export function registerInstance(api: OpenAPIHono, deps: AppDeps, version: strin
         api: API,
         minApi: MIN_API,
         url: new URL(config.PUBLIC_URL).origin,
-        sourceUrl: config.SOURCE_URL,
+        sourceUrl: brandSource(config.SOURCE_URL),
         signIn: {
           email: true,
           ...authUiConfig(config, Boolean(await hostLook(deps.db, c.req.header("host")))).socialProviders,

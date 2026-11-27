@@ -33,6 +33,15 @@ export const BRAND = {
   },
 };
 
+/** Upstream's own repository: what `SOURCE_URL` defaults to (packages/config/src/schema.ts) and the apps fall back on. */
+const UPSTREAM_SOURCE = "https://github.com/agentes-chat/agentes-chat";
+
+/**
+ * Where this server's source code is (AGPL-3.0 section 13): upstream's default becomes the brand's own repository,
+ * since what runs here is the modified version; an address the install set stays as set.
+ */
+export const brandSource = (url: string): string => (swap && url === UPSTREAM_SOURCE ? BRAND.source : url);
+
 /** The attribution AGPL-3.0 section 7(b) asks for (NOTICE): never rewritten. */
 export const KEEP_KEYS: readonly string[] = ["settings.about.basedOn", "settings.about.copyright"];
 

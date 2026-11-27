@@ -1,6 +1,7 @@
 import { instanceQuery } from "@agenteschat/client";
 import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@agenteschat/client/lib/about";
 import { shownAddress } from "@agenteschat/client/lib/sites";
+import { brandSource } from "@agenteschat/i18n/brand";
 import { DOCS_SITE } from "@agenteschat/i18n/docs";
 import { Card, CardHeader, Icon } from "@agenteschat/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -26,7 +27,7 @@ function Out({ href, children }: { href: string; children?: ReactNode }) {
 export function AboutSection() {
   const { t } = useTranslation();
   const instance = useQuery(instanceQuery(useApi()));
-  const source = instance.data?.sourceUrl ?? PUBLIC_SOURCE_URL;
+  const source = brandSource(instance.data?.sourceUrl ?? PUBLIC_SOURCE_URL);
   return (
     <Card aria-labelledby="about-made">
       <CardHeader

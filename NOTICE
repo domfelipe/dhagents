@@ -89,3 +89,14 @@ Third-party software keeps its own license. The license texts are next to what t
 
 Every mark and logo listed here is a trademark of its owner, used only to name its product or
 service; none of these licenses grants trademark rights.
+
+Modifications (DHAgents)
+
+DHAgents is a modified version of agentes.chat, changed by DomHubs
+(https://domhubs.com.br) from 2026-11-26 on: the product's name, logo, icons,
+colors and typefaces are replaced; default links and outbound services no
+longer point at agentes.chat's own; the server's behavior is not changed.
+Source code: https://github.com/domfelipe/dhagents
+
+Typefaces added: Space Grotesk and Instrument Serif, each under the SIL Open
+Font License 1.1 (apps/web/src/fonts/dhagents/).

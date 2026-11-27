@@ -13,35 +13,8 @@ Read by the client and changed in the fork, by the task named.
 
 | Where | Task | Note |
 | --- | --- | --- |
-| `README.md:2` | 7 | Replaced by the DHAgents README |
-| `README.md:5` | 7 | Replaced by the DHAgents README |
-| `README.md:10` | 7 | Replaced by the DHAgents README |
-| `README.md:11` | 7 | Replaced by the DHAgents README |
-| `README.md:14` | 7 | Replaced by the DHAgents README |
-| `README.md:19` | 7 | Replaced by the DHAgents README |
-| `README.md:20` | 7 | Replaced by the DHAgents README |
-| `README.md:21` | 7 | Replaced by the DHAgents README |
-| `README.md:25` | 7 | Replaced by the DHAgents README |
-| `README.md:31` | 7 | Replaced by the DHAgents README |
-| `README.md:35` | 7 | Replaced by the DHAgents README |
-| `README.md:51` | 7 | Replaced by the DHAgents README |
-| `README.md:55` | 7 | Replaced by the DHAgents README |
-| `README.md:58` | 7 | Replaced by the DHAgents README |
-| `README.md:81` | 7 | Replaced by the DHAgents README |
-| `README.md:86` | 7 | Replaced by the DHAgents README |
-| `README.md:87` | 7 | Replaced by the DHAgents README |
-| `README.md:88` | 7 | Replaced by the DHAgents README |
-| `README.md:90` | 7 | Replaced by the DHAgents README |
-| `README.md:91` | 7 | Replaced by the DHAgents README |
-| `README.md:102` | 7 | Replaced by the DHAgents README |
-| `README.md:104` | 7 | Replaced by the DHAgents README |
-| `README.md:109` | 7 | Replaced by the DHAgents README |
-| `README.md:113` | 7 | Replaced by the DHAgents README |
-| `README.md:119` | 7 | Replaced by the DHAgents README |
-| `README.md:120` | 7 | Replaced by the DHAgents README |
 | `apps/web/src/components/install/guide.tsx:55` | 8 | Desktop app's install guide, hidden with BRAND.apps |
 | `apps/web/src/components/install/scenes.tsx:25` | 8 | Desktop app's install guide, hidden with BRAND.apps |
-| `packages/client/src/lib/about.ts:10` | 7 | Source link in About |
 | `packages/client/src/lib/app-clients.ts:119` | 8 | Name in the settings other AI apps copy |
 | `packages/client/src/lib/app-clients.ts:125` | 8 | Name in the settings other AI apps copy |
 | `packages/client/src/lib/errors.ts:715` | 8 | Contact address |
@@ -59,6 +32,7 @@ Read by the client, left as upstream wrote it: the name is swapped at the edge n
 | `apps/web/public/*.html` | 1 | 15 | edge: html |
 | `apps/web/src/components/Standing.tsx` | 1 | 1 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
 | `apps/web/src/pages/{Auth,Connecting,EmailUndo,Invite,Owner,ResetPassword,Surface}Page.tsx` | 7 | 12 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
+| `packages/client/src/lib/about.ts` | 1 | 1 | edge: source. Upstream's repository as the fallback: brandSource swaps it for the brand's on its way out |
 | `packages/engine/src/context.ts` | 1 | 9 | edge: prompt |
 | `packages/engine/src/email/words/**` | 14 | 879 | edge: email |
 | `packages/i18n/src/en.ts` | 1 | 163 | edge: web-strings |
@@ -87,7 +61,8 @@ Names the original on purpose (licence, notice, trademarks). Never changed.
 | --- | --- | --- | --- |
 | `COMMERCIAL.md` | 1 | 7 |  |
 | `LICENSE` | 1 | 1 |  |
-| `NOTICE` | 1 | 5 | Gains a DHAgents block in task 7; upstream's lines stay |
+| `NOTICE` | 1 | 7 | Gains a DHAgents block in task 7; upstream's lines stay |
+| `README.md` | 1 | 5 | The fork's README: names the original to say what this is a fork of |
 | `TRADEMARKS.md` | 1 | 11 |  |
 | `deploy/speech/NOTICE` | 1 | 1 |  |
 | `packages/setup/LICENSE` | 1 | 1 |  |
@@ -126,7 +101,7 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `packages/engine/scripts/**` | 1 | 1 |  |
 | `packages/engine/src/**` | 73 | 111 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
 | `packages/i18n/glossary.json` | 1 | 2 | Translators' glossary |
-| `packages/i18n/src/brand.ts` | 1 | 1 | The name being swapped |
+| `packages/i18n/src/brand.ts` | 1 | 2 | The name being swapped |
 | `packages/providers/src/**` | 2 | 2 | User agents sent to model providers |
 | `packages/ui/src/components/Logo.tsx` | 1 | 1 | Upstream's logo, drawn only with the brand off (BRAND.on draws DHAgents' mark and name) |
 | `packages/ui/src/sky/workspace.ts` | 1 | 1 | Upstream's own hosts |
@@ -139,7 +114,7 @@ Not part of what DHAgents ships in its first version.
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
-| `**/test/**` | 252 | 1260 | Tests and their fixtures |
+| `**/test/**` | 253 | 1263 | Tests and their fixtures |
 | `.claude/**` | 1 | 3 | Upstream's agent skills |
 | `.github/**` | 10 | 26 | Upstream's workflows and templates; DHAgents has its own workflow |
 | `.impeccable/**` | 1 | 6 | Upstream's design tooling |

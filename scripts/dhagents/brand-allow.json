@@ -411,15 +411,14 @@
   },
   {
     "glob": "README.md",
-    "class": "editado",
-    "task": 7,
-    "note": "Replaced by the DHAgents README"
+    "class": "atribuicao",
+    "note": "The fork's README: names the original to say what this is a fork of"
   },
   {
     "glob": "packages/client/src/lib/about.ts",
-    "class": "editado",
-    "task": 7,
-    "note": "Source link in About"
+    "class": "borda",
+    "note": "Upstream's repository as the fallback: brandSource swaps it for the brand's on its way out",
+    "edge": "source"
   },
   {
     "glob": "packages/i18n/src/docs.ts",
