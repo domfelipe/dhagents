@@ -6,19 +6,25 @@ import type { Plugin } from "vite";
 /** The colours behind the browser's bars: the brand's paper in a light window, its ink in a dark one. */
 const LIGHT_BAR = "#f4f1ea";
 const DARK_BAR = "#0a0b0a";
+/** What the page shows before the app's styles load: the sidebar's colour in each theme (dhagents.css `--side`; a test keeps them equal). */
+const LIGHT_SIDE = "#ece7db";
 
 /** Files Vite copies from public/ as they are. They name the product too, so the build's copies are branded. */
 const COPIED = ["unavailable.html", "human-check.html", "sw.js"];
 
 /**
- * A page of the app as DHAgents serves it: the brand's name, its colours behind the browser's bars, and no share
+ * A page of the app as DHAgents serves it: the brand's name, its colours behind the browser's bars and on the page
+ * before the app's styles load (the boot screen too), and no share
  * image (upstream's lives on its own site). The source files stay as upstream wrote them.
  */
 export function rebrandHtml(html: string): string {
   return rebrand(html)
     .replace(/^.*<meta (?:property|name)="(?:og|twitter):image[^>]*>\s*\n/gm, "")
     .replace(/(<meta name="theme-color" content=")[^"]*("[^>]*light)/, `$1${LIGHT_BAR}$2`)
-    .replace(/(<meta name="theme-color" content=")[^"]*("[^>]*dark)/, `$1${DARK_BAR}$2`);
+    .replace(/(<meta name="theme-color" content=")[^"]*("[^>]*dark)/, `$1${DARK_BAR}$2`)
+    .replace(/(html \{ background: )[^;]*/, `$1${LIGHT_SIDE}`)
+    .replace(/(html\[data-theme="dark"\] \{ background: )[^;]*/, `$1${DARK_BAR}`)
+    .replace(/(\.boot \{[^}]*background: )[^;]*/, `$1${DARK_BAR}`);
 }
 
 /** The installed web app's manifest: the brand's name, the light page's bar colour (as upstream keeps it) and its ink behind the splash. */

@@ -3,6 +3,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import "./styles.css";
+// DHAgents' colours, typefaces and corners, over the design system's. Here and not in styles.css: upstream's tests
+// build that sheet and measure it as upstream wrote it.
+import "./dhagents.css";
 import {
   authConfigQuery,
   createApiClient,

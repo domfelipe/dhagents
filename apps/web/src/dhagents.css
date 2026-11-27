@@ -1,0 +1,128 @@
+/* DHAgents' look over the design system: DomHubs' colours, typefaces and square corners. Only variables are set here,
+   on selectors that outrank the ones in styles.css (the kit's tokens sit in a cascade layer, which any rule here
+   beats), so no sheet of upstream's is edited. A part of the page that sets its own theme (`data-theme` on an element
+   inside) gets the same colours as the page would. */
+
+/* Self-hosted, as the app's other faces are (no request to a font service). */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/dhagents/space-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/dhagents/space-grotesk-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dhagents/instrument-serif-italic-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dhagents/instrument-serif-italic-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Light: ink on paper. The accent is the copper darkened until it reads as text on the paper (4.5:1); the copper
+   itself is the lighter step. Warnings keep the kit's own colours. */
+:root[data-theme="light"],
+:root [data-theme="light"] {
+  --bg: #f4f1ea;
+  --raised: #fbf9f4;
+  --raised-2: #ffffff;
+  --sunken: #e8e3d6;
+  --side: #ece7db;
+  --pane: #fbf9f4;
+  --line: rgba(10, 11, 10, 0.09);
+  --line2: rgba(10, 11, 10, 0.16);
+  --ink: #0a0b0a;
+  --ink2: #1f211f;
+  --muted: #4a4a44;
+  --faint: #5f5f58;
+  --agent: #a8390c;
+  --agent2: #ff6b35;
+  --agent-soft: #fbe3d6;
+  --on-agent: #ffffff;
+  --action: #c8ff3d;
+  --on-action: #0a0b0a;
+  --info: #085c84;
+}
+
+/* Dark: the brand's own page. Paper on ink, the acid green as the accent, the copper for warnings. */
+:root[data-theme="dark"],
+:root [data-theme="dark"] {
+  --bg: #0a0b0a;
+  --raised: #111312;
+  --raised-2: #161817;
+  --sunken: #060706;
+  --side: #0a0b0a;
+  --pane: #111312;
+  --line: #1f211f;
+  --line2: #2a2d2a;
+  --ink: #f4f1ea;
+  --ink2: #e8e3d6;
+  --muted: #a8a89e;
+  --faint: #8f8f86;
+  --agent: #c8ff3d;
+  --agent2: #dcff85;
+  --agent-soft: #1c2408;
+  --on-agent: #0a0b0a;
+  --action: #c8ff3d;
+  --on-action: #0a0b0a;
+  --info: #7be0ff;
+  --warn: #ff6b35;
+  --on-warn: #0a0b0a;
+  --warn-soft: #2e1509;
+}
+
+/* Type and shape, the same in both themes: Space Grotesk for everything read, square corners (a pill stays a pill).
+   Japanese, Korean and Chinese keep the faces styles.css gives them. */
+:root[data-theme],
+:root [data-theme] {
+  --font-sans: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-brand: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-display-weight: 500;
+  /* Space Grotesk draws at its own size: the adjustment in styles.css is Source Sans 3's. */
+  --font-size-adjust: none;
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-item: 2px;
+  --radius-md: 2px;
+  --radius-btn: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-section: 2px;
+  --control-r-sm: 2px;
+  --control-r-md: 2px;
+  --control-r-lg: 2px;
+}
+
+/* The brand's emphasis: a title's stressed words in the italic serif. */
+:root[data-theme] :is(h1, h2) em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
