@@ -4,6 +4,7 @@
  * Menu paths and button names stay in the vendor's English, as its docs write them.
  */
 
+import { BRAND } from "@agenteschat/i18n/brand";
 import type { en } from "@agenteschat/i18n/en";
 
 type Dialog = (typeof en)["apps"]["dialog"];
@@ -13,7 +14,7 @@ export type DialogKey = {
 }[keyof Dialog & string];
 
 /** The name the app lists this server under. */
-export const MCP_SERVER_NAME = "agentes";
+export const MCP_SERVER_NAME = BRAND.on ? "dhagents" : "agentes";
 
 /** A guide's words: a key under `apps.dialog`, with the vendor's own names as its values. */
 export interface GuideStep {
@@ -116,13 +117,13 @@ export const clineCommand = (url: string) => `cline mcp add ${MCP_SERVER_NAME} $
 export const warpConfig = (url: string) => json({ [MCP_SERVER_NAME]: { url, headers: { Authorization: BEARER } } });
 
 export const gooseInstallLink = (url: string) =>
-  `goose://extension?url=${encodeURIComponent(url)}&type=streamable_http&id=${MCP_SERVER_NAME}&name=agentes.chat`;
+  `goose://extension?url=${encodeURIComponent(url)}&type=streamable_http&id=${MCP_SERVER_NAME}&name=${BRAND.name}`;
 
 export const gooseConfig = (url: string) =>
   [
     "extensions:",
     `  ${MCP_SERVER_NAME}:`,
-    "    name: agentes.chat",
+    `    name: ${BRAND.name}`,
     "    type: streamable_http",
     `    uri: "${url}"`,
     "    enabled: true",

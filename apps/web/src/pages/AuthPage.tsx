@@ -26,6 +26,7 @@ import {
   passwordState,
   webmailOf,
 } from "@agenteschat/client/lib/text";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { Button, Icon, Input, Locked } from "@agenteschat/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -506,7 +507,7 @@ export function AuthPage({
   // host (ADR 0194): its pages name it, not the product's service, and the product's chooser isn't theirs.
   const here = window.location.origin;
   const cloudHere = instance.data?.cloud;
-  const changes = !desktop || desktopPicksServer();
+  const changes = BRAND.apps && (!desktop || desktopPicksServer());
   const serverLine = cloudHere !== undefined && placeKnown && config.data !== undefined && !config.data.host && (
     <p className="auth__place">
       <Icon name={local ? "computer" : cloudHere ? "cloud" : "globe"} size={14} />

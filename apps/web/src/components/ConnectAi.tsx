@@ -55,6 +55,7 @@ import {
   thinksWithLine,
 } from "@agenteschat/client/lib/right-hand";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
+import { BRAND } from "@agenteschat/i18n/brand";
 import {
   AvatarStack,
   Button,
@@ -681,7 +682,7 @@ export function ConnectAiDialog({
     onClose();
     void navigate({ to: "/org/$orgId/settings/$section", params: { orgId: org.id, section } });
   };
-  const toComputers = settingUp ? undefined : onPairComputer;
+  const toComputers = settingUp || !BRAND.apps ? undefined : onPairComputer;
   const keySelect = mayAddKey && !keySaved && (
     <ProviderKeySelect
       value={draft.provider}

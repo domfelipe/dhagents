@@ -1,4 +1,5 @@
 import { type NoticeCategory, useNoticePrefs, useSetNoticePref } from "@agenteschat/client";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { Button, Card, CardHeader, Chip, Icon, type IconName, InfoHint, Switch } from "@agenteschat/ui";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -127,6 +128,9 @@ export function NoticePrefsSection() {
  * anywhere on the line toggles it, its name the switch's label. Several controls (`actions`: a day, an hour and Parar de
  * receber) go under the words when they don't fit beside them, from the words' edge; one control keeps its place.
  */
+/** The lines about the phone and desktop apps, wherever they sit: a brand with no app of its own shows none. */
+const APP_ROWS = new Set(["account-phone", "account-app-icon", "notice-phone", "notice-mac"]);
+
 export function PrefRow({
   id,
   icon,
@@ -159,6 +163,7 @@ export function PrefRow({
   onOpen?: () => void;
 }) {
   const { t } = useTranslation();
+  if (!BRAND.apps && APP_ROWS.has(id)) return null;
   const toggle = isValidElement(control) && control.type === Switch;
   // One button (or the chip that stands for its outcome) keeps the name's line at every width (`.settings-row--button`).
   const button = isValidElement(control) && (control.type === Button || control.type === Chip);

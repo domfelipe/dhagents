@@ -422,26 +422,19 @@
   },
   {
     "glob": "packages/i18n/src/docs.ts",
-    "class": "editado",
-    "task": 8,
-    "note": "Help and download links"
+    "class": "borda",
+    "note": "docsUrl gives the brand's help page; DOCS_SITE stays for the attribution's link, DOWNLOAD_URL's entries are hidden",
+    "edge": "help-link"
   },
   {
     "glob": "packages/client/src/lib/errors.ts",
-    "class": "editado",
-    "task": 8,
-    "note": "Contact address"
-  },
-  {
-    "glob": "packages/client/src/lib/app-clients.ts",
-    "class": "editado",
-    "task": 8,
-    "note": "Name in the settings other AI apps copy"
+    "class": "interno",
+    "note": "LEGAL_EMAIL: where a restriction on upstream's Cloud is contested, never shown on a self-hosted server"
   },
   {
     "glob": "apps/web/src/components/install/**",
-    "class": "editado",
-    "task": 8,
-    "note": "Desktop app's install guide, hidden with BRAND.apps"
+    "class": "borda",
+    "note": "The desktop app's install guide: reached only from Settings' apps page and Devices, both hidden with BRAND.apps",
+    "edge": "apps"
   }
 ]

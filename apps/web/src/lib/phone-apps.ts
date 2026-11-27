@@ -1,4 +1,5 @@
 import { instanceQuery } from "@agenteschat/client";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { useQuery } from "@tanstack/react-query";
 import { useApi } from "@/api/context";
 
@@ -21,6 +22,8 @@ export interface PhoneStore {
  * on agentes.chat's own servers (`Instance.cloud`), whose accounts are the ones it is open to.
  */
 export function phoneStores(cloud: boolean): PhoneStore[] {
+  // A brand with no phone app of its own offers no store.
+  if (!BRAND.apps) return [];
   return [
     ...(cloud ? [{ id: "testFlight", href: TESTFLIGHT, mark: "apple" } as const] : []),
     { id: "googlePlay", href: GOOGLE_PLAY, mark: "android" },

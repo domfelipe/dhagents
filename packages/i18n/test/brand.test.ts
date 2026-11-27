@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { BRAND, KEEP_KEYS, rebrand, rebrandTree, setBrandSwap } from "../src/brand";
+import { DOCS_SITE, docsUrl } from "../src/docs";
 import { en } from "../src/en";
 import { STRINGS } from "../src/index";
 import { leaves } from "./leaves";
@@ -62,4 +63,10 @@ test("a part with nothing to swap is the same object", () => {
   const out = rebrandTree(tree);
   expect(out.plain).toBe(tree.plain);
   expect(out.named).toEqual({ text: "Open DHAgents" });
+});
+
+test("help links lead to the brand's own page; the attribution's link stays upstream's site", () => {
+  expect(docsUrl("pt-BR", "install-on-a-server", "backups")).toBe(BRAND.help);
+  expect(docsUrl("en")).toBe(BRAND.help);
+  expect(DOCS_SITE).toBe("https://agentes.chat");
 });

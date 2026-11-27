@@ -7,19 +7,6 @@ again, never edit this file. `bun test scripts/dhagents` fails while a file that
 A clone that merges from upstream needs `git config merge.ours.driver true` once, so the files
 `.gitattributes` marks `merge=ours` (the README and the brand images) keep the DHAgents side.
 
-## editado
-
-Read by the client and changed in the fork, by the task named.
-
-| Where | Task | Note |
-| --- | --- | --- |
-| `apps/web/src/components/install/guide.tsx:55` | 8 | Desktop app's install guide, hidden with BRAND.apps |
-| `apps/web/src/components/install/scenes.tsx:25` | 8 | Desktop app's install guide, hidden with BRAND.apps |
-| `packages/client/src/lib/app-clients.ts:119` | 8 | Name in the settings other AI apps copy |
-| `packages/client/src/lib/app-clients.ts:125` | 8 | Name in the settings other AI apps copy |
-| `packages/client/src/lib/errors.ts:715` | 8 | Contact address |
-| `packages/i18n/src/docs.ts:4` | 8 | Help and download links |
-
 ## borda
 
 Read by the client, left as upstream wrote it: the name is swapped at the edge named, on its way out.
@@ -31,10 +18,12 @@ Read by the client, left as upstream wrote it: the name is swapped at the edge n
 | `apps/web/public/sw.js` | 1 | 1 | edge: build |
 | `apps/web/public/*.html` | 1 | 15 | edge: html |
 | `apps/web/src/components/Standing.tsx` | 1 | 1 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
+| `apps/web/src/components/install/**` | 2 | 2 | edge: apps. The desktop app's install guide: reached only from Settings' apps page and Devices, both hidden with BRAND.apps |
 | `apps/web/src/pages/{Auth,Connecting,EmailUndo,Invite,Owner,ResetPassword,Surface}Page.tsx` | 7 | 12 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
 | `packages/client/src/lib/about.ts` | 1 | 1 | edge: source. Upstream's repository as the fallback: brandSource swaps it for the brand's on its way out |
 | `packages/engine/src/context.ts` | 1 | 9 | edge: prompt |
 | `packages/engine/src/email/words/**` | 14 | 879 | edge: email |
+| `packages/i18n/src/docs.ts` | 1 | 1 | edge: help-link. docsUrl gives the brand's help page; DOCS_SITE stays for the attribution's link, DOWNLOAD_URL's entries are hidden |
 | `packages/i18n/src/en.ts` | 1 | 163 | edge: web-strings |
 | `packages/i18n/src/help/**` | 14 | 729 | edge: help |
 | `packages/i18n/src/locales/**` | 24 | 3925 | edge: web-strings |
@@ -94,6 +83,7 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `package.json` | 1 | 1 | The workspace's package name |
 | `packages/adapters/src/**` | 7 | 8 | Connection names, key derivation, user agents, text for agents |
 | `packages/client/src/api/types.ts` | 1 | 1 | Generated from the API |
+| `packages/client/src/lib/errors.ts` | 1 | 1 | LEGAL_EMAIL: where a restriction on upstream's Cloud is contested, never shown on a self-hosted server |
 | `packages/client/src/lib/import/**` | 5 | 17 | The bundle format name and the names of files other apps export |
 | `packages/client/src/lib/secret-box.ts` | 1 | 1 | Key derivation |
 | `packages/client/src/lib/server.ts` | 1 | 5 | Upstream's cloud address and the phone app's link scheme |
@@ -114,7 +104,6 @@ Not part of what DHAgents ships in its first version.
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
-| `**/test/**` | 253 | 1263 | Tests and their fixtures |
 | `.claude/**` | 1 | 3 | Upstream's agent skills |
 | `.github/**` | 10 | 26 | Upstream's workflows and templates; DHAgents has its own workflow |
 | `.impeccable/**` | 1 | 6 | Upstream's design tooling |
@@ -128,6 +117,7 @@ Not part of what DHAgents ships in its first version.
 | `apps/desktop/**` | 88 | 2406 | No desktop app carries this brand |
 | `apps/mobile/**` | 93 | 683 | No phone app carries this brand |
 | `apps/server/runner/**` | 25 | 73 | The runner of connected computers: text for agents and for whoever connects a computer, which no client does in v1 |
+| `**/test/**` | 253 | 1264 | Tests and their fixtures |
 | `apps/web/src/pages/Desktop*.tsx` | 4 | 4 | Pages the desktop app opens |
 | `apps/web/src/pages/GalleryPage.tsx` | 1 | 1 | Component gallery, development only |
 | `apps/web/src/pages/LegalPage.tsx` | 1 | 1 | Page of the legal texts above |

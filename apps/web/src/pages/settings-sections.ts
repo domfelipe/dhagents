@@ -4,6 +4,7 @@ import { can } from "@agenteschat/client/lib/permissions";
 import { personalSettingsShort } from "@agenteschat/client/lib/personal-view";
 import { settingsEntry, teamSettings } from "@agenteschat/client/lib/settings-nav";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
+import { BRAND } from "@agenteschat/i18n/brand";
 import type { IconName } from "@agenteschat/ui";
 
 // Apart from the settings page so the shell (⌘K, the sidebar) and the settings routes' guards can read
@@ -48,7 +49,8 @@ export const SETTINGS_SECTIONS: {
   // What reaches my devices as a notification here (ADR 0071 §8).
   { id: "notifications", icon: "bell", allowed: () => true },
   // The desktop app for this computer and the phone apps, for everyone: a tab of Your account.
-  { id: "download", icon: "download", allowed: () => true },
+  // Under a brand with no app of its own (BRAND.apps), neither this page nor Devices shows.
+  { id: "download", icon: "download", allowed: () => BRAND.apps },
   // Who approves for me, and whom I approve for (ADR 0139).
   { id: "approvals", icon: "approve", allowed: () => true },
   // AI apps (ADR 0119): each person connects their own, in this workspace.
@@ -79,7 +81,7 @@ export const SETTINGS_SECTIONS: {
   { id: "vault", icon: "lock", allowed: () => true },
   { id: "access", icon: "agent", allowed: (o) => can(o, "manage_agents") },
   // Every member sees the devices and can connect one (ADR 0025): computers and the phones they reach.
-  { id: "devices", icon: "computer", allowed: (o) => can(o, "read") },
+  { id: "devices", icon: "computer", allowed: (o) => BRAND.apps && can(o, "read") },
   { id: "storage", icon: "drive", allowed: (o) => can(o, "configure") },
   { id: "import", icon: "archiveBox", allowed: (o) => can(o, "create_agents") },
   // What agents did and people changed: only for who may see it (it shows everyone's work).
