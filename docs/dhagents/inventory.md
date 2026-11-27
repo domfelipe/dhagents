@@ -104,6 +104,7 @@ Not part of what DHAgents ships in its first version.
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
+| `docs/**` | 83 | 250 | Upstream's decision records and design notes |
 | `.claude/**` | 1 | 3 | Upstream's agent skills |
 | `.github/**` | 10 | 26 | Upstream's workflows and templates; DHAgents has its own workflow |
 | `.impeccable/**` | 1 | 6 | Upstream's design tooling |
@@ -123,7 +124,6 @@ Not part of what DHAgents ships in its first version.
 | `apps/web/src/pages/LegalPage.tsx` | 1 | 1 | Page of the legal texts above |
 | `deploy/coolify/**` | 2 | 11 | Upstream's Coolify template |
 | `deploy/deploy.sh` | 1 | 2 | Upstream's deploy script |
-| `docs/**` | 82 | 247 | Upstream's decision records and design notes |
 | `install.sh` | 1 | 22 | Upstream's installer |
 | `**/*.test.ts` | 1 | 13 | Tests |
 | `packages/engine/eval/**` | 5 | 11 | Model evaluations |
