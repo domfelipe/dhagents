@@ -28,7 +28,9 @@
       "types": "./src/computer/portrait.d.ts",
       "default": "./src/computer/portrait.js"
     },
+    "./brand/dhagents": "./src/brand/dhagents.ts",
     "./brand/marks": "./src/brand/marks.ts",
+    "./brand/shape": "./src/brand/shape.ts",
     "./icons/data": "./src/icons/data.ts",
     "./presence/badge": "./src/presence/badge.ts",
     "./sfx": "./src/sfx/synth.ts",

@@ -87,6 +87,7 @@ export type SkyPair = readonly [string, string];
 export const EYE_COLOR: string;
 export const BODY_RADIUS: number;
 export const BODY_CUT: number;
+export function setBodyShape(radius: number, cut: number): void;
 export const EYE_X: [number, number];
 export const EYE_STYLES: Record<EyeStyle, { w: number; h: number; cy: number; kind?: EyeKind }>;
 export const WRITING_EYE: { w: number; h: number; cy: number };

@@ -23,6 +23,10 @@ export const BRAND = {
   site: "https://domhubs.com.br",
   source: "https://github.com/domfelipe/dhagents",
   help: "https://domhubs.com.br",
+  /** Whether the brand is in place: its mark, its name. Off only in upstream's tests. */
+  get on(): boolean {
+    return swap;
+  },
   /** No phone or desktop app carries this brand: the entry points to them stay hidden. */
   get apps(): boolean {
     return !swap;

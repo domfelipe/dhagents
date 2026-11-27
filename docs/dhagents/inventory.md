@@ -39,28 +39,13 @@ Read by the client and changed in the fork, by the task named.
 | `README.md:113` | 7 | Replaced by the DHAgents README |
 | `README.md:119` | 7 | Replaced by the DHAgents README |
 | `README.md:120` | 7 | Replaced by the DHAgents README |
-| `apps/web/src/components/Standing.tsx:279` | 6 | Brand avatar |
 | `apps/web/src/components/install/guide.tsx:55` | 8 | Desktop app's install guide, hidden with BRAND.apps |
 | `apps/web/src/components/install/scenes.tsx:25` | 8 | Desktop app's install guide, hidden with BRAND.apps |
-| `apps/web/src/pages/AuthPage.tsx:592` | 6 | Brand avatar |
-| `apps/web/src/pages/ConnectingPage.tsx:17` | 6 | Brand avatar |
-| `apps/web/src/pages/EmailUndoPage.tsx:52` | 6 | Brand avatar |
-| `apps/web/src/pages/EmailUndoPage.tsx:116` | 6 | Brand avatar |
-| `apps/web/src/pages/EmailUndoPage.tsx:179` | 6 | Brand avatar |
-| `apps/web/src/pages/InvitePage.tsx:186` | 6 | Brand avatar |
-| `apps/web/src/pages/OwnerPage.tsx:67` | 6 | Brand avatar |
-| `apps/web/src/pages/ResetPasswordPage.tsx:48` | 6 | Brand avatar |
-| `apps/web/src/pages/SurfacePage.tsx:36` | 6 | Brand avatar |
-| `apps/web/src/pages/SurfacePage.tsx:87` | 6 | Brand avatar |
-| `apps/web/src/pages/SurfacePage.tsx:138` | 6 | Brand avatar |
-| `apps/web/src/pages/SurfacePage.tsx:191` | 6 | Brand avatar |
 | `packages/client/src/lib/about.ts:10` | 7 | Source link in About |
 | `packages/client/src/lib/app-clients.ts:119` | 8 | Name in the settings other AI apps copy |
 | `packages/client/src/lib/app-clients.ts:125` | 8 | Name in the settings other AI apps copy |
 | `packages/client/src/lib/errors.ts:715` | 8 | Contact address |
 | `packages/i18n/src/docs.ts:4` | 8 | Help and download links |
-| `packages/ui/src/components/HostingScene.tsx:131` | 6 | Brand avatar |
-| `packages/ui/src/components/Logo.tsx:83` | 6 | The logo and its label |
 
 ## borda
 
@@ -72,12 +57,15 @@ Read by the client, left as upstream wrote it: the name is swapped at the edge n
 | `apps/web/public/manifest.webmanifest` | 1 | 2 | edge: build |
 | `apps/web/public/sw.js` | 1 | 1 | edge: build |
 | `apps/web/public/*.html` | 1 | 15 | edge: html |
+| `apps/web/src/components/Standing.tsx` | 1 | 1 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
+| `apps/web/src/pages/{Auth,Connecting,EmailUndo,Invite,Owner,ResetPassword,Surface}Page.tsx` | 7 | 12 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
 | `packages/engine/src/context.ts` | 1 | 9 | edge: prompt |
 | `packages/engine/src/email/words/**` | 14 | 879 | edge: email |
 | `packages/i18n/src/en.ts` | 1 | 163 | edge: web-strings |
 | `packages/i18n/src/help/**` | 14 | 729 | edge: help |
 | `packages/i18n/src/locales/**` | 24 | 3925 | edge: web-strings |
 | `packages/i18n/src/pt-BR.ts` | 1 | 163 | edge: web-strings |
+| `packages/ui/src/components/HostingScene.tsx` | 1 | 1 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
 
 ## ambiente
 
@@ -140,6 +128,7 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `packages/i18n/glossary.json` | 1 | 2 | Translators' glossary |
 | `packages/i18n/src/brand.ts` | 1 | 1 | The name being swapped |
 | `packages/providers/src/**` | 2 | 2 | User agents sent to model providers |
+| `packages/ui/src/components/Logo.tsx` | 1 | 1 | Upstream's logo, drawn only with the brand off (BRAND.on draws DHAgents' mark and name) |
 | `packages/ui/src/sky/workspace.ts` | 1 | 1 | Upstream's own hosts |
 | `packages/ui/src/styles/components.css` | 1 | 1 | Style comment |
 | `scripts/**` | 3 | 3 | Build and check scripts, this scan included |
@@ -150,7 +139,7 @@ Not part of what DHAgents ships in its first version.
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
-| `**/test/**` | 251 | 1258 | Tests and their fixtures |
+| `**/test/**` | 252 | 1260 | Tests and their fixtures |
 | `.claude/**` | 1 | 3 | Upstream's agent skills |
 | `.github/**` | 10 | 26 | Upstream's workflows and templates; DHAgents has its own workflow |
 | `.impeccable/**` | 1 | 6 | Upstream's design tooling |

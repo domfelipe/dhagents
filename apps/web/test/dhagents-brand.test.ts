@@ -3,11 +3,15 @@ import { setupDom } from "@agenteschat/ui/testing/dom";
 
 setupDom();
 
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { setBrandSwap } from "@agenteschat/i18n/brand";
 import { HELP_PAGES, type HelpSlug, helpDocument } from "@agenteschat/i18n/help";
 import { LOCALE_CODES } from "@agenteschat/i18n/locale";
 import { createI18n, loadI18n, translateTabTitle } from "@/i18n";
-import { rebrandHtml, rebrandManifest } from "../vite-brand";
+import { overlayBrand, rebrandHtml, rebrandManifest } from "../vite-brand";
 
 // Upstream's tests run with the brand off (scripts/dhagents/test-preload.ts): the fork's turn it on for themselves.
 beforeAll(() => setBrandSwap(true));
@@ -44,6 +48,26 @@ test("no help text names the original, in any language", () => {
         slug,
         JSON.stringify(helpDocument(slug, code)).match(/(?<![\w@./-])agentes\.chat(?![\w/-])/),
       ]).toEqual([code, slug, null]);
+});
+
+test("the brand's pictures take the place of upstream's, name for name and size for size, and no share image is left", () => {
+  const at = (dir: string, name = "") => fileURLToPath(new URL(`../${dir}/${name}`, import.meta.url));
+  const names = readdirSync(at("brand"), { recursive: true }).map(String);
+  const pictures = names.filter((name) => /\.(png|ico|svg)$/.test(name));
+  expect(pictures).toContain("favicon.ico");
+  // A PNG's width and height are the eight bytes after its header's sixteen.
+  const size = (file: string) => readFileSync(file).subarray(16, 24).toString("hex");
+  for (const name of pictures) {
+    expect([name, existsSync(at("public", name))]).toEqual([name, true]);
+    if (name.endsWith(".png")) expect([name, size(at("brand", name))]).toEqual([name, size(at("public", name))]);
+  }
+  const out = mkdtempSync(join(tmpdir(), "dhagents-brand-"));
+  writeFileSync(join(out, "og.png"), "upstream's");
+  writeFileSync(join(out, "favicon.ico"), "upstream's");
+  overlayBrand(at("brand"), out);
+  expect(existsSync(join(out, "og.png"))).toBe(false);
+  expect(readFileSync(join(out, "favicon.ico"))).toEqual(readFileSync(at("brand", "favicon.ico")));
+  rmSync(out, { recursive: true });
 });
 
 test("the page before the app loads names only the brand", async () => {

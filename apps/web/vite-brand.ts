@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { rebrand } from "@agenteschat/i18n/brand";
 import type { Plugin } from "vite";
@@ -32,8 +32,18 @@ export function rebrandManifest(json: string): string {
   return `${JSON.stringify({ ...JSON.parse(rebrand(json)), theme_color: LIGHT_BAR, background_color: DARK_BAR }, null, 2)}\n`;
 }
 
+/**
+ * DHAgents' pictures over upstream's in a finished build: brand/ mirrors public/ (scripts/dhagents/icons.mjs makes
+ * it), so public/ itself stays as upstream drew it. The share image goes: no page of the brand's names one.
+ */
+export function overlayBrand(brandDir: string, outDir: string): void {
+  cpSync(brandDir, outDir, { recursive: true });
+  rmSync(resolve(outDir, "og.png"), { force: true });
+}
+
 export function dhagentsBrand(): Plugin {
   let outDir = "dist";
+  let brandDir = "brand";
   const rewrite = (name: string, change: (text: string) => string) => {
     const file = resolve(outDir, name);
     if (existsSync(file)) writeFileSync(file, change(readFileSync(file, "utf8")));
@@ -42,11 +52,13 @@ export function dhagentsBrand(): Plugin {
     name: "dhagents-brand",
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
+      brandDir = resolve(config.root, "brand");
     },
     transformIndexHtml: { order: "pre", handler: rebrandHtml },
     closeBundle() {
       for (const name of COPIED) rewrite(name, rebrand);
       rewrite("manifest.webmanifest", rebrandManifest);
+      overlayBrand(brandDir, outDir);
     },
   };
 }

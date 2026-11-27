@@ -118,6 +118,13 @@
   --control-r-sm: 2px;
   --control-r-md: 2px;
   --control-r-lg: 2px;
+  /* An agent's tile, as its body is drawn (packages/ui/src/brand/dhagents.ts BODY_SHAPE). */
+  --radius-agent: 8%;
+}
+
+/* Three tiles write the agent's corner out where the rest read the variable. */
+:root[data-theme] :is(.audit-face, .org-mark, .member-row__plus) {
+  border-radius: var(--radius-agent);
 }
 
 /* The brand's emphasis: a title's stressed words in the italic serif. */

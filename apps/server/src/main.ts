@@ -7,6 +7,8 @@
  * (`docker compose run --rm agentes telemetry`) prints the next usage report
  * and sends nothing.
  */
+// First, for its effect: under the brand every agent the server draws has DHAgents' body.
+import "@agenteschat/ui/brand/shape";
 import { loadConfig } from "@agenteschat/config";
 import { createDatabase } from "@agenteschat/db";
 import { passwordLinkByEmail } from "@agenteschat/engine";

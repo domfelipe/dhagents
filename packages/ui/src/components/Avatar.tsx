@@ -1,3 +1,4 @@
+import { rebrand } from "@agenteschat/i18n/brand";
 import { type HTMLAttributes, useLayoutEffect, useRef } from "react";
 import type { Expression } from "../agent/engine.js";
 import { addLiveAgent, drawLive, type LiveAgent, wakeLiveAgents } from "../agent/live";
@@ -147,7 +148,8 @@ export function Avatar({
   ...rest
 }: AvatarProps) {
   const tile = framed ?? (size !== "xs" && size !== "xl");
-  const a11y = labelled ? ({ role: "img", "aria-label": name } as const) : ({ "aria-hidden": true } as const);
+  // The product's own avatar is named after it across the app's pages: it is read out under the brand's name.
+  const a11y = labelled ? ({ role: "img", "aria-label": rebrand(name) } as const) : ({ "aria-hidden": true } as const);
   const agent = kind === "agent";
   const mood: AgentState = state ?? (running ? "thinking" : "idle");
   // A photo that is a drawn portrait (ADR 0166) is drawn here from its recipe, crisp at this size.

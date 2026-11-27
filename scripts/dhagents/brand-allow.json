@@ -388,27 +388,26 @@
   },
   {
     "glob": "packages/ui/src/components/Logo.tsx",
-    "class": "editado",
-    "task": 6,
-    "note": "The logo and its label"
+    "class": "interno",
+    "note": "Upstream's logo, drawn only with the brand off (BRAND.on draws DHAgents' mark and name)"
   },
   {
     "glob": "packages/ui/src/components/HostingScene.tsx",
-    "class": "editado",
-    "task": 6,
-    "note": "Brand avatar"
+    "class": "borda",
+    "note": "The product's own avatar: its name is read out through Avatar's label",
+    "edge": "avatar"
   },
   {
     "glob": "apps/web/src/components/Standing.tsx",
-    "class": "editado",
-    "task": 6,
-    "note": "Brand avatar"
+    "class": "borda",
+    "note": "The product's own avatar: its name is read out through Avatar's label",
+    "edge": "avatar"
   },
   {
     "glob": "apps/web/src/pages/{Auth,Connecting,EmailUndo,Invite,Owner,ResetPassword,Surface}Page.tsx",
-    "class": "editado",
-    "task": 6,
-    "note": "Brand avatar"
+    "class": "borda",
+    "note": "The product's own avatar: its name is read out through Avatar's label",
+    "edge": "avatar"
   },
   {
     "glob": "README.md",

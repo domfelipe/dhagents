@@ -1,5 +1,7 @@
+import { BRAND } from "@agenteschat/i18n/brand";
 import { type CSSProperties, useId } from "react";
 import { bodyPath, eyeShapes, type SkyPair } from "../agent/engine.js";
+import { MARK_PATH, WORDMARK } from "../brand/dhagents";
 import { cx } from "../cx";
 import { ditherUrl } from "../sky/dither";
 
@@ -27,6 +29,20 @@ export function LogoMark({
   sky?: SkyPair;
 }) {
   const clip = `ac-logo-${useId().replace(/[^\w-]/g, "")}`;
+  // DHAgents: its own mark, one path in the accent (the text's colour in the mono logo). Upstream's is its symbol.
+  if (BRAND.on)
+    return (
+      <svg
+        viewBox="0 0 32 32"
+        className={cx("ac-logo__mark", className)}
+        style={size ? { width: size, height: size } : undefined}
+        role={label ? "img" : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+      >
+        <path className="ac-logo__body" d={MARK_PATH} />
+      </svg>
+    );
   return (
     <svg
       viewBox="0 0 32 32"
@@ -75,6 +91,19 @@ export interface LogoProps {
 /** "agentes" logo: mark + wordmark in Funnel Display light (".chat" in Doto). Accessible name "agentes" (or "agentes.chat" expanded). */
 export function Logo({ variant = "main", mono, size = 24, className, style }: LogoProps) {
   const expanded = variant === "expanded";
+  // DHAgents: one wordmark in both variants (there is no domain to spell out).
+  if (BRAND.on)
+    return (
+      <span
+        className={cx("ac-logo", mono && "ac-logo--mono", className)}
+        style={{ fontSize: size, ...style }}
+        role="img"
+        aria-label={WORDMARK}
+      >
+        <LogoMark />
+        <span aria-hidden="true">{WORDMARK}</span>
+      </span>
+    );
   return (
     <span
       className={cx("ac-logo", mono && "ac-logo--mono", className)}

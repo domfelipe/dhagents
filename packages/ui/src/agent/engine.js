@@ -46,8 +46,13 @@ export function drawnKey(color) {
 export const EYE_COLOR = "#ffffff";
 
 /** The body: radius on three corners and the cut corner (bottom-left), as fractions of the side. */
-export const BODY_RADIUS = 0.29;
-export const BODY_CUT = 0.054;
+export let BODY_RADIUS = 0.29;
+export let BODY_CUT = 0.054;
+/** DHAgents draws its own body (packages/ui/src/brand/shape.ts): set once, before anything is drawn. */
+export function setBodyShape(radius, cut) {
+  BODY_RADIUS = radius;
+  BODY_CUT = cut;
+}
 
 /** Eye centers (x) and each eye style: size and vertical center. `arc` = happy (∩), `lid` = sleepy (half). */
 export const EYE_X = [0.375, 0.625];

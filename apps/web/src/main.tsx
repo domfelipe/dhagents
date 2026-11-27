@@ -1,3 +1,5 @@
+// First, for its effect: under the brand every agent is drawn with DHAgents' body from the first frame.
+import "@agenteschat/ui/brand/shape";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
