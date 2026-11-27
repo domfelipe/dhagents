@@ -76,7 +76,7 @@ if (import.meta.main) {
     "again, never edit this file. `bun test scripts/dhagents` fails while a file that names the original has no rule.",
     "",
     "A clone that merges from upstream needs `git config merge.ours.driver true` once, so the files",
-    "`.gitattributes` marks `merge=ours` (the README and the brand images) keep the DHAgents side.",
+    "`.gitattributes` marks `merge=ours` (the README) keep the DHAgents side.",
   ];
   for (const name of Object.keys(MEANING) as Rule["class"][]) {
     const mine = [...byRule].filter(([rule]) => rule.class === name);

@@ -36,10 +36,15 @@ The second line makes `.gitattributes`' `README.md merge=ours` work: the fork's 
    `fora-da-v1`). If it is, make sure an existing edge covers it (strings, help, emails, agent instructions, the
    build's pages, avatars) and classify it `borda` with that edge; only then consider a new edge.
 
+   The guard classifies files, not lines, and some rules are wide globs. So read `git diff docs/dhagents/inventory.md`
+   too: a rule whose Files or Lines went up has a new mention in a place already classified, and it needs the same
+   question. The scan looks for `agentes.chat`, `agentes-chat` and `agenteschat`; it cannot tell the bare wordmark
+   "agentes" from the Portuguese noun, so a new screen that writes the wordmark alone is found by looking at it.
+
 5. **Pictures.** `bun scripts/dhagents/icons.mjs` and `git status apps/web/brand`. No change is the usual result. A
    change means upstream changed how an agent is drawn or an email picture's size: look at the new files, commit them.
-   `bun test apps/web/test/dhagents-brand.test.ts` fails if upstream added or resized a picture the brand does not
-   cover yet.
+   `bun test apps/web/test/dhagents-brand.test.ts` fails if upstream resized a picture the brand replaces, or added
+   one outside the folders the test lists as left alone (other products' marks, a photo, four email drawings).
 
 6. **Checks.** Typecheck, lint, boundaries, and the fork's own tests (`dhagents-*.test.ts(x)`,
    `packages/i18n/test/brand.test.ts`). The whole suite runs in CI (`.github/workflows/dhagents.yml`) on the push.
@@ -50,7 +55,12 @@ The second line makes `.gitattributes`' `README.md merge=ours` work: the fork's 
    services (a new env var with an `agentes.chat` default). Hide the entry with `BRAND.apps`, or turn the service off
    in the install's environment (ops `instalar/cliente-zero/env.exemplo`).
 
-8. **Release.** Tag `dh-vX.Y.Z` on `main`; the workflow publishes the images. On each install: set the tag in `.env`
+8. **Workflows.** Upstream's own workflows stay in `.github/workflows` untouched and disabled in the repository's
+   settings (Actions): they publish upstream's images, packages and apps. A merge can bring a new one, and it arrives
+   enabled. Before pushing, compare `ls .github/workflows` with the list in Actions and disable every workflow that is
+   not `dhagents.yml`.
+
+9. **Release.** Tag `dh-vX.Y.Z` on `main`; the workflow publishes the images. On each install: set the tag in `.env`
    (`AGENTES_IMAGE`, `SOURCE_URL`, `APP_VERSION`), `docker compose pull && docker compose up -d`, check
    `/api/health` and Settings › About. Go through the screens that changed.
 

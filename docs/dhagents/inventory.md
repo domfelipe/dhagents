@@ -5,7 +5,7 @@ Every file that names the original product, and what DHAgents does about it. Wri
 again, never edit this file. `bun test scripts/dhagents` fails while a file that names the original has no rule.
 
 A clone that merges from upstream needs `git config merge.ours.driver true` once, so the files
-`.gitattributes` marks `merge=ours` (the README and the brand images) keep the DHAgents side.
+`.gitattributes` marks `merge=ours` (the README) keep the DHAgents side.
 
 ## borda
 
@@ -69,7 +69,7 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `apps/server/src/native.ts` | 1 | 8 | The server without Docker, which DHAgents does not ship |
 | `apps/server/src/operator/**` | 3 | 5 | Operator API reference |
 | `apps/server/src/owner-claim.ts` | 1 | 1 | Advisory lock name |
-| `apps/server/src/routes/**` | 21 | 48 | API reference text, protocol names, user agents |
+| `apps/server/src/routes/**` | 20 | 47 | API reference text, protocol names, user agents |
 | `apps/server/src/start.ts` | 1 | 2 | Server log lines |
 | `apps/server/src/surface/app.ts` | 1 | 1 | API reference title |
 | `apps/web/src/components/Import*.tsx` | 2 | 3 | The bundle source id |
@@ -89,7 +89,7 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `packages/client/src/lib/server.ts` | 1 | 5 | Upstream's cloud address and the phone app's link scheme |
 | `packages/db/**` | 5 | 8 | Database function and lock names |
 | `packages/engine/scripts/**` | 1 | 1 |  |
-| `packages/engine/src/**` | 73 | 111 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
+| `packages/engine/src/**` | 73 | 110 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
 | `packages/i18n/glossary.json` | 1 | 2 | Translators' glossary |
 | `packages/i18n/src/brand.ts` | 1 | 2 | The name being swapped |
 | `packages/providers/src/**` | 2 | 2 | User agents sent to model providers |
@@ -104,7 +104,6 @@ Not part of what DHAgents ships in its first version.
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
-| `docs/**` | 83 | 250 | Upstream's decision records and design notes |
 | `.claude/**` | 1 | 3 | Upstream's agent skills |
 | `.github/**` | 10 | 26 | Upstream's workflows and templates; DHAgents has its own workflow |
 | `.impeccable/**` | 1 | 6 | Upstream's design tooling |
@@ -118,12 +117,13 @@ Not part of what DHAgents ships in its first version.
 | `apps/desktop/**` | 88 | 2406 | No desktop app carries this brand |
 | `apps/mobile/**` | 93 | 683 | No phone app carries this brand |
 | `apps/server/runner/**` | 25 | 73 | The runner of connected computers: text for agents and for whoever connects a computer, which no client does in v1 |
-| `**/test/**` | 253 | 1264 | Tests and their fixtures |
+| `**/test/**` | 254 | 1269 | Tests and their fixtures |
 | `apps/web/src/pages/Desktop*.tsx` | 4 | 4 | Pages the desktop app opens |
 | `apps/web/src/pages/GalleryPage.tsx` | 1 | 1 | Component gallery, development only |
 | `apps/web/src/pages/LegalPage.tsx` | 1 | 1 | Page of the legal texts above |
 | `deploy/coolify/**` | 2 | 11 | Upstream's Coolify template |
 | `deploy/deploy.sh` | 1 | 2 | Upstream's deploy script |
+| `docs/**` | 83 | 251 | Upstream's decision records and design notes |
 | `install.sh` | 1 | 22 | Upstream's installer |
 | `**/*.test.ts` | 1 | 13 | Tests |
 | `packages/engine/eval/**` | 5 | 11 | Model evaluations |

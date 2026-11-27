@@ -27,6 +27,10 @@ export const BRAND = {
   get on(): boolean {
     return swap;
   },
+  /** The name an AI app lists this server under, which a person picks there (packages/client app-clients.ts). */
+  get entry(): string {
+    return swap ? "dhagents" : "agentes";
+  },
   /** No phone or desktop app carries this brand: the entry points to them stay hidden. */
   get apps(): boolean {
     return !swap;
@@ -45,16 +49,23 @@ export const brandSource = (url: string): string => (swap && url === UPSTREAM_SO
 /** The attribution AGPL-3.0 section 7(b) asks for (NOTICE): never rewritten. */
 export const KEEP_KEYS: readonly string[] = ["settings.about.basedOn", "settings.about.copyright"];
 
-/** The product's name on its own: not inside an address, an email, a host or a path. */
-const NAME = /(?<![\w@./-])agentes\.chat(?![\w/-])/g;
+/**
+ * The product's name on its own: not inside an address, an email, a host or a path. A hyphen after it is a compound
+ * of the name ("die agentes.chat-App" in German and Dutch), so the name is swapped there too.
+ */
+const NAME = /(?<![\w@./-])agentes\.chat(?![\w/])/g;
 
 export const rebrand = (text: string): string => text.replace(NAME, BRAND.name);
+
+/** The texts that say which entry to pick in an AI app: the bare word in them is that entry's name, in every language. */
+const ENTRY_KEYS: readonly string[] = ["apps.dialog.claudeCode.step2", "apps.consent.error.app_desconhecidoText"];
 
 /** A copy of a tree of strings with the name swapped in every text, but for the dotted keys in `keep`. */
 export function rebrandTree<T>(tree: T, keep: readonly string[] = []): T {
   const walk = (node: unknown, path: string): unknown => {
     if (keep.includes(path)) return node;
-    if (typeof node === "string") return rebrand(node);
+    if (typeof node === "string")
+      return ENTRY_KEYS.includes(path) ? rebrand(node).replace(/agentes/g, BRAND.entry) : rebrand(node);
     if (node === null || typeof node !== "object") return node;
     const under = (key: string | number) => (path ? `${path}.${key}` : `${key}`);
     // A part with nothing to swap comes back as it is, the same object: callers compare documents by identity.

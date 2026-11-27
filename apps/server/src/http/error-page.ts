@@ -1,9 +1,11 @@
 import { requestLocale } from "@agenteschat/engine";
 import { serverText } from "@agenteschat/i18n";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { type AppLocale, appLocale } from "@agenteschat/i18n/locale";
 import { dark, light, type ThemeColors } from "@agenteschat/tokens";
 import { filePath } from "@agenteschat/tokens/message-links";
 import { bodyPath, bodySvg, eyeShapes } from "@agenteschat/ui/agent/engine";
+import { MARK_PATH, WORDMARK } from "@agenteschat/ui/brand/dhagents";
 import type { Context, MiddlewareHandler } from "hono";
 import { signInPage } from "../routes/app/context";
 
@@ -134,7 +136,7 @@ export function errorPageHtml({ cause, locale, action, errorId }: ErrorPageInput
 <style>${CSS}</style>
 </head>
 <body>
-${LOGO}
+${BRAND.on ? `<span class="logo" role="img" aria-label="${WORDMARK}"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="body" d="${MARK_PATH}"/></svg><span aria-hidden="true">${WORDMARK}</span></span>` : LOGO}
 <main>
 <h1>${title}</h1>
 <p>${say(`${cause}.text`)}</p>

@@ -94,7 +94,7 @@ const retryOnce = <T>(load: () => Promise<T>) => load().catch(() => load());
 export function loadLocale(code: LocaleCode, instance: I18n = i18n): Promise<void> {
   if (instance.hasResourceBundle(code, "translation")) return Promise.resolve();
   return retryOnce(loadStrings[code]).then((strings) => {
-    instance.addResourceBundle(code, "translation", strings);
+    instance.addResourceBundle(code, "translation", rebrandTree(strings, KEEP_KEYS));
   });
 }
 

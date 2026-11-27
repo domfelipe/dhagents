@@ -17,6 +17,11 @@ import { type Fixture, setup } from "./fixtures";
 beforeAll(() => setBrandSwap(true));
 afterAll(() => setBrandSwap(false));
 
+// Written apart from rebrand()'s own pattern, so a hole in that one shows here: addresses and paths are taken out,
+// and what is left must not name upstream.
+const namesUpstream = (text: string) =>
+  /agentes\s*\.\s*chat/i.test(text.replace(/(?:[\w.+-]*@|\/|[\w-]+\.)agentes\.chat|agentes\.chat\//g, ""));
+
 let f: Fixture;
 beforeEach(async () => {
   f = await setup();
@@ -24,12 +29,11 @@ beforeEach(async () => {
 afterEach(() => f.close());
 
 test("no email names the original, in any language", () => {
-  const NAME = /(?<![\w@./-])agentes\.chat(?![\w/-])/;
   for (const [id, sample] of Object.entries(EMAIL_SAMPLES))
     for (const locale of LOCALE_CODES) {
       const email = renderEmail({ ...sample, locale } as EmailTemplate, emailArtAt("https://chat.acme.com"));
-      const named = [email.subject, email.preheader, email.text, email.html].map((part) => part.match(NAME)?.[0]);
-      expect([id, locale, ...named]).toEqual([id, locale, undefined, undefined, undefined, undefined]);
+      const named = [email.subject, email.preheader, email.text, email.html].map(namesUpstream);
+      expect([id, locale, ...named]).toEqual([id, locale, false, false, false, false]);
     }
 });
 

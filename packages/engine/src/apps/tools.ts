@@ -8,6 +8,7 @@ import {
   retryInSeconds,
 } from "@agenteschat/adapters";
 import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@agenteschat/db";
+import { BRAND, rebrand } from "@agenteschat/i18n/brand";
 import {
   type AuthInfo,
   type CallToolResult,
@@ -603,8 +604,8 @@ export function buildAppsMcpServer(deps: AppsToolDeps, p: AppPrincipal, version:
   const urls = appsUrls(deps.publicUrl);
   const server = new McpServer(
     {
-      name: "agentes-chat",
-      title: "agentes.chat",
+      name: BRAND.on ? BRAND.entry : "agentes-chat",
+      title: BRAND.name,
       version,
       websiteUrl: urls.issuer,
       icons: [
@@ -613,7 +614,7 @@ export function buildAppsMcpServer(deps: AppsToolDeps, p: AppPrincipal, version:
       ],
     },
     // Every element of a tool's arguments is walked before its schema refuses them: a wide array costs CPU.
-    { instructions: appsInstructions(p), maxToolInputElements: 10_000 },
+    { instructions: rebrand(appsInstructions(p)), maxToolInputElements: 10_000 },
   );
   const tool: RegisterTool = <S extends z.ZodObject>(
     name: AppToolName,

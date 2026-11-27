@@ -9,6 +9,11 @@ import { leaves } from "./leaves";
 beforeAll(() => setBrandSwap(true));
 afterAll(() => setBrandSwap(false));
 
+// Written apart from rebrand()'s own pattern, so a hole in that one shows here: addresses and paths are taken out,
+// and what is left must not name upstream.
+const namesUpstream = (text: string) =>
+  /agentes\s*\.\s*chat/i.test(text.replace(/(?:[\w.+-]*@|\/|[\w-]+\.)agentes\.chat|agentes\.chat\//g, ""));
+
 test("with the brand off, every text and entry is as upstream wrote it", () => {
   setBrandSwap(false);
   expect(rebrand("O agentes.chat não abriu")).toBe("O agentes.chat não abriu");
@@ -23,6 +28,7 @@ test("the product's name becomes the brand's", () => {
   expect(rebrand("A new version of agentes.chat is out.")).toBe("A new version of DHAgents is out.");
   expect(rebrand("O agentes.chat não abriu")).toBe("O DHAgents não abriu");
   expect(rebrand("agentes.chat's plan")).toBe("DHAgents's plan");
+  expect(rebrand("die agentes.chat-App")).toBe("die DHAgents-App");
 });
 
 test("addresses and the Portuguese noun stay", () => {
@@ -36,13 +42,24 @@ test("addresses and the Portuguese noun stay", () => {
 });
 
 test("no loaded string names the original as the product, in any language", () => {
-  const NAME = /(?<![\w@./-])agentes\s*\.\s*chat(?![\w/-])/i;
   for (const [code, strings] of Object.entries(STRINGS)) {
     const named = leaves(rebrandTree(strings, KEEP_KEYS))
-      .filter(([key, text]) => !KEEP_KEYS.includes(key) && typeof text === "string" && NAME.test(text))
+      .filter(([key, text]) => !KEEP_KEYS.includes(key) && typeof text === "string" && namesUpstream(text))
       .map(([key]) => key);
     expect([code, named]).toEqual([code, []]);
   }
+});
+
+test("the texts that say which entry to pick in an AI app name the one the app lists", () => {
+  for (const [code, strings] of Object.entries(STRINGS)) {
+    const out = rebrandTree(strings, KEEP_KEYS) as typeof en;
+    const texts = [out.apps.dialog.claudeCode.step2, out.apps.consent.error.app_desconhecidoText];
+    expect([code, texts.every((text) => text.includes(BRAND.entry) && !text.includes("agentes"))]).toEqual([
+      code,
+      true,
+    ]);
+  }
+  expect(BRAND.entry).toBe("dhagents");
 });
 
 test("the attribution is left as written", () => {

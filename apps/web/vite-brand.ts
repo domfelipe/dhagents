@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { rebrand } from "@agenteschat/i18n/brand";
 import type { Plugin } from "vite";
@@ -8,9 +8,6 @@ const LIGHT_BAR = "#f4f1ea";
 const DARK_BAR = "#0a0b0a";
 /** What the page shows before the app's styles load: the sidebar's colour in each theme (dhagents.css `--side`; a test keeps them equal). */
 const LIGHT_SIDE = "#ece7db";
-
-/** Files Vite copies from public/ as they are. They name the product too, so the build's copies are branded. */
-const COPIED = ["unavailable.html", "human-check.html", "sw.js"];
 
 /**
  * A page of the app as DHAgents serves it: the brand's name, its colours behind the browser's bars and on the page
@@ -41,6 +38,18 @@ export function overlayBrand(brandDir: string, outDir: string): void {
   rmSync(resolve(outDir, "og.png"), { force: true });
 }
 
+/**
+ * The files Vite copies from public/ as they are name the product too: every page at the build's root and the service
+ * worker are branded in place, so a page upstream adds later is covered without a list to keep.
+ */
+export function rebrandCopies(outDir: string): void {
+  for (const name of readdirSync(outDir))
+    if (name.endsWith(".html") || name === "sw.js") {
+      const file = resolve(outDir, name);
+      writeFileSync(file, rebrand(readFileSync(file, "utf8")));
+    }
+}
+
 export function dhagentsBrand(): Plugin {
   let outDir = "dist";
   let brandDir = "brand";
@@ -56,7 +65,7 @@ export function dhagentsBrand(): Plugin {
     },
     transformIndexHtml: { order: "pre", handler: rebrandHtml },
     closeBundle() {
-      for (const name of COPIED) rewrite(name, rebrand);
+      rebrandCopies(outDir);
       rewrite("manifest.webmanifest", rebrandManifest);
       overlayBrand(brandDir, outDir);
     },

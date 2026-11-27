@@ -12,9 +12,13 @@ import "@agenteschat/ui/brand/shape";
 import { loadConfig } from "@agenteschat/config";
 import { createDatabase } from "@agenteschat/db";
 import { passwordLinkByEmail } from "@agenteschat/engine";
+import { brandEnv } from "./brand-env";
 import { createLogger } from "./logger";
 import { prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
+
+// Before any configuration is read: a DHAgents install sends nothing to upstream's services by default.
+brandEnv();
 
 if (process.argv[2] === "setup") {
   const { main } = await import("@agenteschat/setup/src/cli");
