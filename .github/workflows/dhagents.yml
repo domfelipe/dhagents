@@ -1,10 +1,16 @@
 # DHAgents' own checks and images. Upstream's workflows (ci.yml and the rest) are disabled in this repository's
 # settings: they publish upstream's images and apps. Nothing of theirs is edited, so merges from upstream stay clean.
 #
-# check   every push to main and every pull request: upstream's whole local CI (scripts/ci-local.sh) plus the
-#         fork's brand guard.
-# image   a tag dh-v*: after check, builds the app and backup images for linux/amd64 and publishes them to GHCR
-#         under that tag. No `latest`: an install always runs a tag (and names it in SOURCE_URL, AGPL-3.0 section 13).
+# The checks are the ones scripts/ci-local.sh lists, split over runners the way upstream's ci.yml splits them: one
+# after another on a single runner they take over 90 minutes.
+#
+# check    every push to main and every pull request: the fork's brand guard, lint, typecheck, build, migrations,
+#          secret scan, boundaries.
+# backend  the backend suite, in five.
+# web      the web app, the design system, the layout rules, the phone and desktop apps' tests.
+# image    a tag dh-v*: after the three above, builds the app and backup images for linux/amd64 and publishes them
+#          to GHCR under that tag. No `latest`: an install always runs a tag (and names it in SOURCE_URL, AGPL-3.0
+#          section 13).
 name: dhagents
 
 on:
@@ -24,37 +30,123 @@ concurrency:
 
 jobs:
   check:
+    name: Brand guard, lint, typecheck, build
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # ci-local.sh scans the history for secrets.
+          # The secret scan reads the history.
           fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      # ci-local.sh calls `gitleaks`: the image ci.yml pins, behind that name.
-      - name: gitleaks
-        run: |
-          sudo tee /usr/local/bin/gitleaks > /dev/null <<'EOF'
-          #!/bin/sh
-          exec docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f "$@"
-          EOF
-          sudo chmod +x /usr/local/bin/gitleaks
       - run: bun install --frozen-lockfile
-      - name: brand guard
+      # Every later step runs whatever failed before it: one run names everything that is wrong.
+      - name: Brand guard
         run: bun test scripts/dhagents
-      - name: upstream's checks
-        run: bun run ci:local
-      # ci-local.sh keeps every step's output in one file and prints only the table.
-      - name: what failed
-        if: failure()
-        run: cat "${TMPDIR:-/tmp}"/agentes-ci-local.* || true
+      - name: Lint and format
+        if: success() || failure()
+        run: bun run lint
+      - name: Shell scripts
+        if: success() || failure()
+        run: shellcheck install.sh deploy/*.sh deploy/backup/*.sh scripts/*.sh
+      - name: The checks' own tests
+        if: success() || failure()
+        run: |
+          bun test scripts/check-boundaries.test.ts
+          bun test scripts/geometry/check.test.ts
+          bun test scripts/check-licenses.test.ts
+          bun test scripts/check-migrations.test.ts
+          bun test ./deploy/deploy.test.ts
+      - name: Dependency licenses
+        if: success() || failure()
+        run: bun run check:licenses
+      - name: Typecheck
+        if: success() || failure()
+        run: bun run typecheck
+      - name: Build web and server
+        if: success() || failure()
+        run: bun run build
+      # The timeout covers drizzle-kit asking whether a column was renamed, which it can't in CI.
+      - name: Migrations are up to date with the schema
+        if: success() || failure()
+        timeout-minutes: 2
+        run: |
+          bun run db:generate ci-drift-check
+          git status --porcelain -- packages/db/migrations
+          test -z "$(git status --porcelain -- packages/db/migrations)"
+      - name: Migrations keep the running version working
+        if: success() || failure()
+        run: bun run check:migrations
+      # The image ci.yml pins.
+      - name: Secret scan
+        if: success() || failure()
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git --config /repo/.gitleaks.toml --no-banner --redact --exit-code 1 --log-opts=HEAD /repo
+      - name: Boundaries
+        if: success() || failure()
+        run: bun run check:boundaries
+
+  backend:
+    name: Test (backend ${{ matrix.shard }}/5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    env:
+      # ci.yml's paths.
+      PATHS: >-
+        packages/engine/test/*.test.ts packages/adapters packages/config packages/db packages/modules
+        packages/providers packages/client packages/i18n packages/tokens packages/setup packages/live apps/server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Test
+        timeout-minutes: 25
+        run: bun test --parallel --shard=${{ matrix.shard }}/5 $PATHS
+
+  web:
+    name: Test (web, design system, phone, desktop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Three workers for every four cores, as ci.yml does. The preload saves every screen the tests reach, for the
+      # layout rules below.
+      - name: Test (web and design system)
+        timeout-minutes: 25
+        env:
+          GEOMETRY_OUT: ${{ runner.temp }}/geometry
+        run: |
+          workers=$(( $(nproc) * 3 / 4 )); [ "$workers" -ge 1 ] || workers=1
+          bun test --parallel="$workers" --preload ./scripts/geometry/capture.ts apps/web packages/ui
+      - name: Geometry (the layout rules on every screen the tests reach)
+        if: success() || failure()
+        timeout-minutes: 35
+        run: GEOMETRY_BROWSERS=$(nproc) bun run check:geometry "$RUNNER_TEMP/geometry" --text-size xs,xl
+      - name: Test (new event dialog, alone)
+        if: success() || failure()
+        timeout-minutes: 3
+        env:
+          RUN_NEW_EVENT: "1"
+        run: bun test --timeout 20000 apps/web/test/new-event.test.tsx
+      - name: Test (phone and desktop apps)
+        if: success() || failure()
+        timeout-minutes: 5
+        run: bun test --timeout 20000 apps/mobile/test apps/desktop/test
 
   image:
     if: startsWith(github.ref, 'refs/tags/dh-v')
-    needs: check
+    needs: [check, backend, web]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
