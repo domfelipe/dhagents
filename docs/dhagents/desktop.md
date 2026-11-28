@@ -28,6 +28,8 @@ bun scripts/dhagents/desktop.ts
   computer, both answer it.
 - The icons a person may pick in Preferences: upstream's scenes, drawn with the brand's body.
 - The runner's file name inside the bundle (`agentes-runner`) and the crate's name.
+- A workspace on upstream's Cloud, reached only by typing its address under "I already have a server": its line reads
+  "DHAgents Cloud", because the swap renames the product wherever a text names it. There is no such Cloud.
 
 ## Before it is handed to anyone
 

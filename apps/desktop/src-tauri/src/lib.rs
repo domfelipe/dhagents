@@ -138,7 +138,9 @@ fn make_window(app: &AppHandle, name: &str) -> Result<tauri::WebviewWindow, Stri
         "prefs" => Some("windowPrefs"),
         _ => None,
     };
-    if let Some(title) = key.and_then(|k| menus::labels(app).get(k).cloned()) {
+    let title = key.and_then(|k| menus::labels(app).get(k).cloned());
+    // Before the popover has sent the names, the config's title shows: upstream's name there, the brand's here.
+    if let Some(title) = title.or_else(|| brand::ON.then(|| brand::NAME.to_string())) {
         let _ = window.set_title(&title);
     }
     Ok(window)
@@ -854,6 +856,10 @@ pub fn run() {
         })
         .setup(move |app| {
             let handle = app.handle().clone();
+            // The popover is made from the config, whose title is upstream's name.
+            if let (true, Some(popover)) = (brand::ON, app.get_webview_window("popover")) {
+                let _ = popover.set_title(brand::NAME);
+            }
             health::start(&handle);
             // Before the tray (it lists them).
             servers::load(&handle);
