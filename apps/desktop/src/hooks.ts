@@ -1,6 +1,7 @@
 import type { ControlAgent } from "@agenteschat/adapters/runner-control";
 import type { WifiIphone } from "@agenteschat/client";
 import { WIFI_IPHONES_POLL_MS } from "@agenteschat/client/lib/devices";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHost } from "./app";
 import { siteApi } from "./control/devices";
@@ -103,7 +104,8 @@ export function useUpdateCheck(auto: boolean): UpdateCheck {
   const os = info?.os ?? null;
 
   const check = useCallback(async (): Promise<UpdateState | null> => {
-    if (!version || !arch || !os) return null;
+    // This fork's build has no releases of its own yet: upstream's server is never asked (src-tauri/src/brand.rs).
+    if (!version || !arch || !os || BRAND.on) return null;
     setChecking(true);
     setFailed(false);
     // A check that hasn't answered in 15 s failed. A timer, not `AbortSignal.timeout`, which macOS 11's WebKit lacks.

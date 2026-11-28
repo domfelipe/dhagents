@@ -15,6 +15,7 @@ import {
   type ServerCheck,
 } from "@agenteschat/client/lib/server";
 import { isEmail } from "@agenteschat/client/lib/text";
+import { BRAND } from "@agenteschat/i18n/brand";
 import {
   Avatar,
   Button,
@@ -344,9 +345,10 @@ function Choose({
 }) {
   const { t } = useTranslation();
   const host = useHost();
-  const [shown, setShown] = useState<Place>("cloud");
+  const [shown, setShown] = useState<Place>(BRAND.on ? "here" : "cloud");
   const makeFirst = adding && cloudSignedIn;
-  const places: Place[] = canRunHere ? ["cloud", "here", "box"] : ["cloud", "box"];
+  // This fork's build has no Cloud and no installer of its own to offer: it runs here, or connects to a server.
+  const places = (["cloud", "here", "box"] as Place[]).filter((p) => (p === "here" ? canRunHere : !BRAND.on));
   const go = (place: Place) => {
     if (place === "here") return onHere();
     if (place === "box") return onBox();
@@ -358,7 +360,7 @@ function Choose({
         <PlaceScene place={shown} computer={host.platform} shape="tall" />
         <span className="dk-choose__brand" aria-hidden="true">
           <BrandFace size="sm" />
-          agentes.chat
+          {BRAND.name}
         </span>
       </div>
       <div className="dk-choose__main">
@@ -381,7 +383,7 @@ function Choose({
           }))}
         />
         {/* Adding, not signed in to the Cloud here: a new workspace there is the line under it. */}
-        {adding && !makeFirst && (
+        {adding && !makeFirst && !BRAND.on && (
           <span className="dk-help dk-choose__more">
             {t("desktop.first.addNew")}{" "}
             <button type="button" className="ac-link dk-link" onClick={() => onCloud("/onboarding")}>

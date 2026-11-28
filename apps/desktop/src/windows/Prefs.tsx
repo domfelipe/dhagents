@@ -4,6 +4,7 @@
  * granted from the site.
  */
 import { CLOUD_SERVER } from "@agenteschat/client/lib/server";
+import { BRAND } from "@agenteschat/i18n/brand";
 import { CountChip, Icon, type IconName } from "@agenteschat/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,7 +69,7 @@ export function Prefs() {
 
   const homes = pairedHomes(snap);
   const works = homes.length > 0;
-  const machine = homes.find((h) => h.status?.machine)?.status?.machine?.name ?? "agentes.chat";
+  const machine = homes.find((h) => h.status?.machine)?.status?.machine?.name ?? BRAND.name;
   const folderCount = homes.reduce((n, h) => n + (h.access?.folders.length ?? 0), 0);
   // A tab of this computer asked for while no agents work here: General instead.
   const shown: PrefTab = works || !DEVICE_TABS.some((d) => d.id === tab) ? tab : "general";
@@ -92,7 +93,7 @@ export function Prefs() {
         <div className="dk-pnav__who">
           {works ? <MacPortrait state={macStateOf(homes)} /> : <BrandFace size="md" />}
           <span className="dk-pnav__whotext">
-            <b>{works ? machine : "agentes.chat"}</b>
+            <b>{works ? machine : BRAND.name}</b>
             <small>
               {works
                 ? t("desktop.orgCount", { count: homes.length })
@@ -109,7 +110,8 @@ export function Prefs() {
             {DEVICE_TABS.map(navButton)}
           </>
         )}
-        {navButton(UPDATE_TAB)}
+        {/* This fork's build has no releases of its own yet (src-tauri/src/brand.rs): no Updates page to open. */}
+        {!BRAND.on && navButton(UPDATE_TAB)}
       </nav>
       <main className="dk-pbody" key={shown}>
         {shown === "general" && <General />}

@@ -1,5 +1,6 @@
 import { ErrorBoundary } from "@agenteschat/client/lib/error-boundary";
 import { installTitleTips, switchTheme } from "@agenteschat/ui";
+import "@agenteschat/ui/brand/shape";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";

@@ -1,4 +1,5 @@
 import { resources as shared } from "@agenteschat/i18n";
+import { KEEP_KEYS, rebrandTree } from "@agenteschat/i18n/brand";
 import { loadStrings } from "@agenteschat/i18n/load";
 import {
   type AppLocale,
@@ -62,7 +63,8 @@ export function withDesktopKeys(resources: Record<string, Record<string, object>
   for (const [locale, namespaces] of Object.entries(resources)) {
     const desktop = isAppLocale(locale) ? fillPluralGaps(locale, DESKTOP_STRINGS[locale]) : {};
     const merged: Record<string, Record<string, unknown>> = {};
-    for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...(strings as object), desktop };
+    for (const [ns, strings] of Object.entries(namespaces))
+      merged[ns] = rebrandTree({ ...(strings as object), desktop }, KEEP_KEYS);
     out[locale] = merged;
   }
   return out;
@@ -112,7 +114,10 @@ const options = (lng: AppLocale, platform: Platform): InitOptions => ({
 
 /** One language's shared strings, downloaded, with the desktop's own under `desktop`. */
 const bundleFor = (lng: AppLocale) =>
-  loadStrings[lng]().then((strings) => ({ ...strings, desktop: fillPluralGaps(lng, DESKTOP_STRINGS[lng]) }));
+  loadStrings[lng]().then((strings) =>
+    // The fork's name goes in here, where the texts are loaded (packages/i18n/src/brand.ts).
+    rebrandTree({ ...strings, desktop: fillPluralGaps(lng, DESKTOP_STRINGS[lng]) }, KEEP_KEYS),
+  );
 
 /** The app's instance with only `lng` and English (every key's fallback) loaded; English if `lng` can't load. */
 export async function loadDesktopI18n(lng: AppLocale, platform: Platform): Promise<I18n> {
