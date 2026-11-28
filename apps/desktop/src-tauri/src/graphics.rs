@@ -247,7 +247,7 @@ pub fn details_line(version: &str, os: &str, system_version: Option<&str>, linux
         Some(v) if !v.is_empty() => format!("{name} {v}"),
         _ => name.to_owned(),
     };
-    let mut line = format!("agentes.chat {version} · {system}");
+    let mut line = format!("{} {version} · {system}", crate::brand::NAME);
     if let Some(linux) = linux.map(System::line).filter(|l| !l.is_empty()) {
         line.push_str(" · ");
         line.push_str(&linux);

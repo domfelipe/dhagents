@@ -9,6 +9,7 @@
 
 mod app_icon;
 mod bench;
+mod brand;
 mod cookies;
 mod cover;
 mod deep_link;
@@ -586,6 +587,10 @@ const UPDATE_PROGRESS_EVENT: &str = "update://progress";
 /// Err "cancelled": Cancel dropped the check or the download.
 #[tauri::command]
 async fn update_install(app: AppHandle) -> Result<bool, String> {
+    // This fork's build has no releases of its own yet, and upstream's are another product's: nothing newer, ever.
+    if brand::ON {
+        return Ok(false);
+    }
     // Windows runs the installer and ends the app at once, and the installer can't replace the files of a
     // runner or a server still running: they stop first there (then the plugin's own cleanup, which this
     // replaces).

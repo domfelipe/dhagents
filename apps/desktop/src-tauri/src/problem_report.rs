@@ -14,9 +14,10 @@ const TIMEOUT: Duration = Duration::from_secs(15);
 fn target() -> Option<String> {
     match std::env::var("PROBLEM_REPORT_URL") {
         Ok(url) if url.trim() == "off" => None,
-        Ok(url) if url.trim().is_empty() => Some(DEFAULT_URL.into()),
-        Ok(url) => Some(url),
-        Err(_) => Some(DEFAULT_URL.into()),
+        Ok(url) if !url.trim().is_empty() => Some(url),
+        // This fork's build has no address of its own for reports: one is sent only where the install sets one.
+        _ if crate::brand::ON => None,
+        _ => Some(DEFAULT_URL.into()),
     }
 }
 

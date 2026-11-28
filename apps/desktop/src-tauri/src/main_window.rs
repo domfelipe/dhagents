@@ -205,7 +205,7 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
         .and_then(|w| w.theme().ok())
         .unwrap_or(Theme::Light);
     let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(url.unwrap_or_else(|| site.clone())))
-        .title("agentes.chat")
+        .title(crate::brand::NAME)
         .min_inner_size(960.0, 600.0)
         // As the person left it (window_state.rs), on a screen that is still there.
         .inner_size(saved.width.unwrap_or(1240.0), saved.height.unwrap_or(800.0))
@@ -406,8 +406,8 @@ fn reload_when_renderer_ends(app: AppHandle, view: &tauri::webview::PlatformWebv
 /// The window's name for the page's title: the site's own long title (sign-in, the landing) is just the app's.
 fn window_title(title: &str) -> &str {
     let title = title.trim();
-    if title.is_empty() || title.starts_with("agentes.chat ·") {
-        "agentes.chat"
+    if title.is_empty() || title.strip_prefix(crate::brand::NAME).is_some_and(|rest| rest.starts_with(" ·")) {
+        crate::brand::NAME
     } else {
         title
     }
