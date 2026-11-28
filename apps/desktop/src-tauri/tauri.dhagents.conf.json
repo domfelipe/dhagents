@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DHAgents",
+  "identifier": "br.com.domhubs.dhagents.desktop",
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": []
+    }
+  },
+  "bundle": {
+    "shortDescription": "DHAgents",
+    "copyright": "Copyright © 2026 AGENTESCHAT, LLC. DHAgents is a modified version by DomHubs.",
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "files": {
+        "Resources/en.lproj/InfoPlist.strings": "gen/dhagents/en.lproj/InfoPlist.strings",
+        "Resources/pt-BR.lproj/InfoPlist.strings": "gen/dhagents/pt-BR.lproj/InfoPlist.strings",
+        "Resources/es.lproj/InfoPlist.strings": "gen/dhagents/es.lproj/InfoPlist.strings",
+        "Resources/fr.lproj/InfoPlist.strings": "gen/dhagents/fr.lproj/InfoPlist.strings",
+        "Resources/de.lproj/InfoPlist.strings": "gen/dhagents/de.lproj/InfoPlist.strings",
+        "Resources/it.lproj/InfoPlist.strings": "gen/dhagents/it.lproj/InfoPlist.strings",
+        "Resources/nl.lproj/InfoPlist.strings": "gen/dhagents/nl.lproj/InfoPlist.strings",
+        "Resources/ja.lproj/InfoPlist.strings": "gen/dhagents/ja.lproj/InfoPlist.strings",
+        "Resources/ko.lproj/InfoPlist.strings": "gen/dhagents/ko.lproj/InfoPlist.strings",
+        "Resources/zh-Hans.lproj/InfoPlist.strings": "gen/dhagents/zh-Hans.lproj/InfoPlist.strings",
+        "Resources/id.lproj/InfoPlist.strings": "gen/dhagents/id.lproj/InfoPlist.strings",
+        "Resources/tr.lproj/InfoPlist.strings": "gen/dhagents/tr.lproj/InfoPlist.strings",
+        "Resources/pl.lproj/InfoPlist.strings": "gen/dhagents/pl.lproj/InfoPlist.strings",
+        "Resources/ru.lproj/InfoPlist.strings": "gen/dhagents/ru.lproj/InfoPlist.strings"
+      }
+    }
+  }
+}

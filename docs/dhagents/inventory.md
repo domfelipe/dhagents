@@ -13,6 +13,7 @@ Read by the client, left as upstream wrote it: the name is swapped at the edge n
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
+| `apps/desktop/**` | 88 | 2398 | edge: desktop-strings. The desktop app: the name is swapped where its texts load (apps/desktop/src/i18n/index.ts) and in its build (scripts/dhagents/desktop.ts) |
 | `apps/web/*.html` | 3 | 22 | edge: html |
 | `apps/web/public/manifest.webmanifest` | 1 | 2 | edge: build |
 | `apps/web/public/sw.js` | 1 | 1 | edge: build |
@@ -114,7 +115,6 @@ Not part of what DHAgents ships in its first version.
 | `SECURITY.md` | 1 | 4 |  |
 | `SELF_HOSTING.md` | 1 | 95 | Upstream's install guide |
 | `SUPPORT.md` | 1 | 1 |  |
-| `apps/desktop/**` | 88 | 2406 | No desktop app carries this brand |
 | `apps/mobile/**` | 93 | 683 | No phone app carries this brand |
 | `apps/server/runner/**` | 25 | 73 | The runner of connected computers: text for agents and for whoever connects a computer, which no client does in v1 |
 | `**/test/**` | 254 | 1269 | Tests and their fixtures |

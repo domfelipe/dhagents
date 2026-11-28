@@ -26,8 +26,9 @@
   },
   {
     "glob": "apps/desktop/**",
-    "class": "fora-da-v1",
-    "note": "No desktop app carries this brand"
+    "class": "borda",
+    "edge": "desktop-strings",
+    "note": "The desktop app: the name is swapped where its texts load (apps/desktop/src/i18n/index.ts) and in its build (scripts/dhagents/desktop.ts)"
   },
   {
     "glob": ".github/**",
