@@ -30,19 +30,30 @@ test("the settings have no page for upstream's apps and none for devices, by lin
   expect(allowed("about")).toBe(true);
 });
 
-test("Sua conta offers neither the phone app nor the app's icon", async () => {
-  await open(`/org/${ORG_ID}/settings/account`);
-  expect(document.getElementById("account-language") ?? document.querySelector(".settings-row")).toBeTruthy();
-  for (const id of ["account-phone", "account-app-icon"]) expect([id, document.getElementById(id)]).toEqual([id, null]);
-  expect(screen().queryByText("Abrir no celular")).toBeNull();
+/** Which of `titles` the settings rows at `path` show, upstream's way (the brand off) and then the brand's. */
+const rows = async (path: string, titles: string[]) => {
+  const seen: boolean[][] = [];
+  for (const on of [false, true]) {
+    setBrandSwap(on);
+    await open(path);
+    const shown = [...document.querySelectorAll(".ac-setrow__title")].map((row) => row.textContent);
+    seen.push(titles.map((title) => shown.includes(title)));
+    cleanup();
+  }
+  setBrandSwap(true);
+  return seen;
+};
+
+test("Sua conta offers no other device to open on (upstream's phone and desktop apps)", async () => {
+  expect(await rows(`/org/${ORG_ID}/settings/account`, ["Abrir em outro dispositivo"])).toEqual([[true], [false]]);
   expect(screen().queryByText("Ícone do app")).toBeNull();
 });
 
 test("the notifications name no phone app and no Mac app", async () => {
-  await open(`/org/${ORG_ID}/settings/notifications`);
-  expect(document.querySelector(".settings-row")).toBeTruthy();
-  for (const id of ["notice-phone", "notice-mac"]) expect([id, document.getElementById(id)]).toEqual([id, null]);
-  expect(screen().queryByText("App do Mac")).toBeNull();
+  expect(await rows(`/org/${ORG_ID}/settings/notifications`, ["Celular", "App do Mac"])).toEqual([
+    [true, true],
+    [false, false],
+  ]);
 });
 
 test("no store of upstream's phone app is offered, on any server", () => {
@@ -51,7 +62,15 @@ test("no store of upstream's phone app is offered, on any server", () => {
 });
 
 test("signing in offers no other server: no way to upstream's cloud", async () => {
-  await open("/login", seedState({ me: null }));
+  // A server of one's own, as every DHAgents install is (the fake one is upstream's Cloud unless told).
+  const own = () => ({ ...seedState({ me: null }), instance: { cloud: false } });
+  const change = () => screen().queryByRole("button", { name: "Trocar de servidor" }) !== null;
+  setBrandSwap(false);
+  await open("/login", own());
+  expect(change()).toBe(true);
+  cleanup();
+  setBrandSwap(true);
+  await open("/login", own());
   expect(document.querySelector(".auth__place")).toBeTruthy();
-  expect(screen().queryByRole("button", { name: "Trocar de servidor" })).toBeNull();
+  expect(change()).toBe(false);
 });

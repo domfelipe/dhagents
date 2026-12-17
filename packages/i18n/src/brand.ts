@@ -58,7 +58,7 @@ const NAME = /(?<![\w@./-])agentes\.chat(?![\w/])/g;
 export const rebrand = (text: string): string => text.replace(NAME, BRAND.name);
 
 /** The texts that say which entry to pick in an AI app: the bare word in them is that entry's name, in every language. */
-const ENTRY_KEYS: readonly string[] = ["apps.dialog.claudeCode.step2", "apps.consent.error.app_desconhecidoText"];
+const ENTRY_KEYS: readonly string[] = ["apps.dialog.claudeCode.step2", "apps.consent.error.app_desconhecidoHow"];
 
 /** A copy of a tree of strings with the name swapped in every text, but for the dotted keys in `keep`. */
 export function rebrandTree<T>(tree: T, keep: readonly string[] = []): T {

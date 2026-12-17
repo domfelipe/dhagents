@@ -53,7 +53,7 @@ test("no loaded string names the original as the product, in any language", () =
 test("the texts that say which entry to pick in an AI app name the one the app lists", () => {
   for (const [code, strings] of Object.entries(STRINGS)) {
     const out = rebrandTree(strings, KEEP_KEYS) as typeof en;
-    const texts = [out.apps.dialog.claudeCode.step2, out.apps.consent.error.app_desconhecidoText];
+    const texts = [out.apps.dialog.claudeCode.step2, out.apps.consent.error.app_desconhecidoHow];
     expect([code, texts.every((text) => text.includes(BRAND.entry) && !text.includes("agentes"))]).toEqual([
       code,
       true,

@@ -125,6 +125,54 @@ function encode(width, height, raw) {
   ]);
 }
 
+/** Upstream's PNG (8-bit RGB or RGBA, not interlaced) as rows ready for `encode`: a 0 filter byte, then RGBA. */
+function readPng(bytes) {
+  const [width, height, bpp] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20), bytes[25] === 6 ? 4 : 3];
+  const parts = [];
+  for (let at = 8; at < bytes.length; at += bytes.readUInt32BE(at) + 12)
+    if (bytes.toString("latin1", at + 4, at + 8) === "IDAT")
+      parts.push(bytes.subarray(at + 8, at + 8 + bytes.readUInt32BE(at)));
+  const data = inflateSync(Buffer.concat(parts));
+  const stride = width * bpp;
+  const raw = Buffer.alloc((width * 4 + 1) * height);
+  let prev = Buffer.alloc(stride);
+  for (let y = 0; y < height; y++) {
+    const filter = data[y * (stride + 1)];
+    const line = Buffer.from(data.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
+    for (let x = 0; x < stride; x++) {
+      const [a, up, c] = [x >= bpp ? line[x - bpp] : 0, prev[x], x >= bpp ? prev[x - bpp] : 0];
+      const [pa, pb, pc] = [Math.abs(up - c), Math.abs(a - c), Math.abs(a + up - 2 * c)];
+      const paeth = pa <= pb && pa <= pc ? a : pb <= pc ? up : c;
+      line[x] = (line[x] + [0, a, up, (a + up) >> 1, paeth][filter]) & 255;
+    }
+    for (let x = 0; x < width; x++) {
+      const to = y * (width * 4 + 1) + 1 + x * 4;
+      line.copy(raw, to, x * bpp, x * bpp + 3);
+      raw[to + 3] = bpp === 4 ? line[x * bpp + 3] : 255;
+    }
+    prev = line;
+  }
+  return { width, height, raw };
+}
+
+const offset = (pic, x, y) => y * (pic.width * 4 + 1) + 1 + x * 4;
+
+/** Fills the box `[x0, y0, x1, y1]` (inclusive) of a picture from `readPng` with the colour at `[x, y]`. */
+function paint(pic, [x0, y0, x1, y1], [x, y]) {
+  const color = Buffer.from(pic.raw.subarray(offset(pic, x, y), offset(pic, x, y) + 4));
+  for (let row = y0; row <= y1; row++) for (let col = x0; col <= x1; col++) color.copy(pic.raw, offset(pic, col, row));
+}
+
+/** A square image (premultiplied, as `square` makes it) over an opaque picture from `readPng`, at its top left. */
+function place(pic, img, x0, y0) {
+  for (let iy = 0; iy < img.N; iy++)
+    for (let ix = 0; ix < img.N; ix++) {
+      const [at, to] = [(iy * img.N + ix) * 4, offset(pic, x0 + ix, y0 + iy)];
+      const top = img.px[at + 3];
+      for (let c = 0; c < 3; c++) pic.raw[to + c] = Math.round(img.px[at + c] + pic.raw[to + c] * (1 - top));
+    }
+}
+
 function write(name, bytes) {
   const file = join(OUT, name);
   mkdirSync(dirname(file), { recursive: true });
@@ -183,6 +231,17 @@ for (const [name, width, height] of [
     `email/${name}`,
     widePng(width, height, ACID, [{ img: square(height, { color: INK, share: 0.6 }), x: (width - height) / 2, y: 0 }]),
   );
+
+// The agents' computer at rest (AgentSidebar's DESKTOP_AT_REST): upstream's picture with its wordmark painted over in
+// the sky under it, and the brand's icon where upstream's sits, at the bottom left and first in the dock.
+// ponytail: the places are measured on upstream's 1280×900 picture; another size stops here to be measured again.
+const rest = readPng(readFileSync(join(import.meta.dirname, "../../apps/web/public/computer/desktop-rest.png")));
+if (rest.width !== 1280 || rest.height !== 900)
+  throw new Error("upstream's computer/desktop-rest.png changed size: measure its wordmark and dock again");
+paint(rest, [38, 855, 214, 883], [10, 870]); // the wordmark, on the sky
+paint(rest, [557, 855, 584, 882], [550, 850]); // the dock's first icon, on the dock
+for (const x of [38, 557]) place(rest, square(28, tile), x, 855);
+write("computer/desktop-rest.png", encode(rest.width, rest.height, rest.raw));
 
 // The emails' agents. Upstream's script draws them into public/email with the app's own engine: it runs here with the
 // brand's body, what it changed moves to brand/email, and public/email goes back to what it was. A colour's face
