@@ -52,7 +52,8 @@ export const DESKTOP_STRINGS: Record<AppLocale, LocaleStrings> = {
 };
 
 /** A language's desktop strings with English under every key it lacks (the cover page reads them without i18next). */
-export const desktopStrings = (lng: AppLocale): DesktopTranslations => deepMerge(desktopEn, DESKTOP_STRINGS[lng]);
+export const desktopStrings = (lng: AppLocale): DesktopTranslations =>
+  rebrandTree(deepMerge(desktopEn, DESKTOP_STRINGS[lng]), KEEP_KEYS);
 
 /**
  * The shared resources (locale → namespace → strings) with the app's own strings under `desktop`

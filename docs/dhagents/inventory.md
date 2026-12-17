@@ -13,7 +13,7 @@ Read by the client, left as upstream wrote it: the name is swapped at the edge n
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
-| `apps/desktop/**` | 88 | 2398 | edge: desktop-strings. The desktop app: the name is swapped where its texts load (apps/desktop/src/i18n/index.ts) and in its build (scripts/dhagents/desktop.ts) |
+| `apps/desktop/**` | 88 | 2399 | edge: desktop-strings. The desktop app: the name is swapped where its texts load (apps/desktop/src/i18n/index.ts) and in its build (scripts/dhagents/desktop.ts) |
 | `apps/web/*.html` | 3 | 22 | edge: html |
 | `apps/web/public/manifest.webmanifest` | 1 | 2 | edge: build |
 | `apps/web/public/sw.js` | 1 | 1 | edge: build |
@@ -123,7 +123,7 @@ Not part of what DHAgents ships in its first version.
 | `apps/web/src/pages/LegalPage.tsx` | 1 | 1 | Page of the legal texts above |
 | `deploy/coolify/**` | 2 | 11 | Upstream's Coolify template |
 | `deploy/deploy.sh` | 1 | 2 | Upstream's deploy script |
-| `docs/**` | 83 | 251 | Upstream's decision records and design notes |
+| `docs/**` | 84 | 252 | Upstream's decision records and design notes |
 | `install.sh` | 1 | 22 | Upstream's installer |
 | `**/*.test.ts` | 1 | 13 | Tests |
 | `packages/engine/eval/**` | 5 | 11 | Model evaluations |

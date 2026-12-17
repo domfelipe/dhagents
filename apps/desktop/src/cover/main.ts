@@ -9,6 +9,8 @@
  */
 
 import { CLOUD_SERVER, isTailnet, serverHost } from "@agenteschat/client/lib/server";
+// First, for its effect: under the brand the cover's agent has DHAgents' body (packages/ui/src/brand/shape.ts).
+import "@agenteschat/ui/brand/shape";
 import { drawAgent, idlePose } from "@agenteschat/ui/agent/engine";
 import { startSky } from "@agenteschat/ui/sky/engine";
 import { SKY_TONES } from "@agenteschat/ui/sky/math";

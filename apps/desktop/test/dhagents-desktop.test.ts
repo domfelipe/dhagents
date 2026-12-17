@@ -3,8 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { resources as shared } from "@agenteschat/i18n";
 import { rebrand, setBrandSwap } from "@agenteschat/i18n/brand";
-import { withDesktopKeys } from "../src/i18n";
+import { desktopStrings, withDesktopKeys } from "../src/i18n";
 import { reportText } from "../src/report/report";
+import { rebrandPage } from "../vite-brand";
 
 // Upstream's tests run with the brand off (scripts/dhagents/test-preload.ts): the fork's turn it on for themselves.
 beforeAll(() => setBrandSwap(true));
@@ -21,6 +22,16 @@ test("the app's own texts say the brand's name, in every language", () => {
   // Nothing left for the swap to change: the name on its own is gone, addresses stay.
   expect(rebrand(all)).toBe(all);
   expect(reportText({} as never, "", "")).toStartWith("DHAgents problem report");
+});
+
+test("the cover, the first thing the app shows, says the brand's name: its page and its words", () => {
+  const page = rebrandPage(readFileSync(join(import.meta.dirname, "../cover.html"), "utf8"));
+  expect(page).not.toContain("agentes.chat");
+  expect(page).not.toContain("agentes<span>");
+  expect(page).toContain(">DHAgents</p>");
+  const words = JSON.stringify(desktopStrings("pt-BR").cover);
+  expect(words).toContain("DHAgents");
+  expect(words).not.toContain("agentes.chat");
 });
 
 test("the brand's build is its own app, and asks upstream for no update", () => {
