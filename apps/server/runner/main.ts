@@ -82,6 +82,7 @@ import { addUsualDirs, adoptLoginPath } from "./login-path";
 import { LoopbackGuard, loopbackEndpoints, runnerEndpoints } from "./loopback-guard";
 import { MCP_TOKEN_FILE, mcpSocketPath, runMcpRelay, runMcpServer } from "./mcp";
 import { runMigrate } from "./migrate";
+import { machineModel } from "./model";
 import {
   type DeviceGrant,
   devicePair,
@@ -97,7 +98,7 @@ import { askPark, parkDone } from "./park";
 import { agentWorkspace } from "./paths";
 import { connectVnc, type VncConnection, vncInit } from "./rfb";
 import { installService, installSystemService, removeOwnService, serviceStatus, uninstallService } from "./service";
-import { askStandby, STANDBY_DEFAULT_MINUTES, STANDBY_MAX_MINUTES, standbyAcked } from "./standby";
+import { askStandby, STANDBY_DEFAULT_MINUTES, STANDBY_MAX_MINUTES, standbyAnswer } from "./standby";
 import type { DataListener, DataSocket } from "./streams";
 import { runTaskWrapper } from "./tasks";
 import { runnerTerminalUser, systemTerminalUser, Terminals, type TerminalsOptions } from "./terminal";
@@ -167,7 +168,7 @@ Usage:
       Agents run it before something heavy.
   agentes-runner folders [list | allow <path> [--agent <handle>]... | remove <path> [--agent <handle>]...] [--org <id | name>]
       Folders agents may use besides their own (an agent's handle, as on the site).
-  agentes-runner tools [list | enable <tool> | disable <tool>] [--org <id | name>]
+  agentes-runner tools [list | enable <tool>… | disable <tool>…] [--org <id | name>]
       Turns claude (Claude Code), codex (Codex), commands, browser, desktop or terminal on or off on
       this computer.
   agentes-runner services [list | allow <tcp|udp>/<port> | remove <tcp|udp>/<port>]
@@ -230,6 +231,8 @@ const VALUE_FLAGS = new Set([
   "link",
   "minutes",
   "org",
+  // `mcp --relay-local <name>`: as a switch the name is lost and `mcp` serves the runner's own tools under that name.
+  "relay-local",
 ]);
 const LIST_FLAGS = new Set(["agent", "rotate"]);
 
@@ -363,7 +366,7 @@ async function pair(p: Parsed): Promise<number> {
       grant = await devicePair(
         server,
         {
-          ...deviceInfo(name, p.flags.has("new") ? undefined : previousMachineFor(prev, server)),
+          ...deviceInfo(name, p.flags.has("new") ? undefined : previousMachineFor(prev, server), await machineModel()),
           ...(link ? { link } : {}),
         },
         (code) => {
@@ -704,6 +707,7 @@ async function host(p: Parsed): Promise<number> {
           ...runnerEndpoints(),
           ...loopbackEndpoints([flags.server]),
         ],
+        ownServices: () => computer.egressProxies(),
         log,
       })
     : null;
@@ -842,7 +846,12 @@ async function standby(p: Parsed, on: boolean): Promise<number> {
     return 0;
   }
   for (const until = Date.now() + STANDBY_ANSWER_MS; Date.now() < until; await sleep(100)) {
-    if (!standbyAcked(home, ask.id)) continue;
+    const answer = standbyAnswer(home, ask.id);
+    if (!answer) continue;
+    if (answer.refused) {
+      console.error(answer.refused);
+      return 1;
+    }
     console.log(
       on
         ? `In standby for ${minutes} min of running time: no link to the server, everything else runs.`
@@ -1171,20 +1180,24 @@ function safeReal(p: string) {
 function tools(p: Parsed): number {
   const paired = pairedOrExit(p, runnerHome());
   if (!paired) return 1;
-  const [, sub = "list", tool] = p.positional;
+  const [, sub = "list", ...names] = p.positional;
   const access = effectiveAccess(paired.stored);
   if (sub === "list") {
     for (const t of TOOL_NAMES) console.log(`${t.padEnd(9)} ${access.tools[t] ? "on " : "off"}  ${TOOL_LABELS[t]}`);
     return 0;
   }
-  if ((sub === "enable" || sub === "disable") && tool && (TOOL_NAMES as readonly string[]).includes(tool)) {
-    const t = tool as keyof RunnerTools;
-    saveAccess(paired.home, setTool(access, t, sub === "enable"));
-    console.log(`${TOOL_LABELS[t]} ${sub === "enable" ? "on" : "off"}.`);
+  const picked = names.filter((n): n is keyof RunnerTools => (TOOL_NAMES as readonly string[]).includes(n));
+  if ((sub === "enable" || sub === "disable") && picked.length > 0 && picked.length === names.length) {
+    const on = sub === "enable";
+    saveAccess(
+      paired.home,
+      picked.reduce((a, t) => setTool(a, t, on), access),
+    );
+    for (const t of picked) console.log(`${TOOL_LABELS[t]} ${on ? "on" : "off"}.`);
     return 0;
   }
   console.error(
-    `Usage: agentes-runner tools [list | enable <tool> | disable <tool>] (tools: ${TOOL_NAMES.join(", ")})`,
+    `Usage: agentes-runner tools [list | enable <tool>… | disable <tool>…] (tools: ${TOOL_NAMES.join(", ")})`,
   );
   return 1;
 }
@@ -1551,10 +1564,11 @@ async function main(argv: string[]): Promise<number> {
         console.error("Usage: agentes-runner mcp --task <taskId> | --run <runId>");
         return 1;
       }
-      if (p.flags.has("relay")) {
+      const local = flagString(p, "relay-local");
+      if (p.flags.has("relay") || local) {
         const { AGENTES_MCP_SOCKET: socketPath, AGENTES_MCP_TOKEN: token } = process.env;
         if (!socketPath || !token) return 1;
-        return runMcpRelay({ taskId, socketPath, token });
+        return runMcpRelay({ taskId, socketPath, token, ...(local ? { local } : {}) });
       }
       return runMcpServer({
         taskId,

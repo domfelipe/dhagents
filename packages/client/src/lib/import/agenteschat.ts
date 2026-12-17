@@ -142,6 +142,7 @@ export function parse(files: ImportFile[], d: Draft) {
     }
     d.agent({
       key,
+      ...(!reply && a.builtin === "right_hand" ? { builtin: "right_hand" as const } : {}),
       name: str(a.name),
       handle: str(a.handle),
       role: str(a.role),
@@ -179,6 +180,7 @@ export function parse(files: ImportFile[], d: Draft) {
       prompt: str(r.prompt),
       channel: str(r.channel) || null,
       trigger: trigger(obj(r.trigger)),
+      paused: r.paused === true,
     });
   }
   for (const n of list(b.notes).map(obj)) {
