@@ -1,3 +1,4 @@
+import { rebrandTree } from "@agenteschat/i18n/brand";
 import { type AppLocale, appLocale, DEFAULT_LOCALE, isAppLocale, readyLocales } from "@agenteschat/i18n/locale";
 import type { LocaleStrings } from "@agenteschat/i18n/plurals";
 import { deepMerge } from "@agenteschat/i18n/tree";
@@ -54,7 +55,8 @@ const desktopLoaders: Record<AppLocale, () => Promise<LocaleStrings>> = {
 
 /** Dynamic imports cache the module. A failed request can be retried on a later language change. */
 export function loadDesktopLocale(lng: AppLocale): Promise<LocaleStrings> {
-  return desktopLoaders[lng]();
+  // The fork's name goes in here, where every desktop text loads, the cover's too (packages/i18n/src/brand.ts).
+  return desktopLoaders[lng]().then((strings) => rebrandTree(strings));
 }
 
 /** Loads one language's desktop strings with English fallback (used by cover.html without i18next or React). */

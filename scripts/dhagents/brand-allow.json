@@ -215,11 +215,6 @@
     "note": "The bundle source id"
   },
   {
-    "glob": "apps/web/src/lib/import-flow.ts",
-    "class": "interno",
-    "note": "The bundle source id"
-  },
-  {
     "glob": "apps/web/src/lib/workspace-export.ts",
     "class": "interno",
     "note": "Export file name"
@@ -437,5 +432,71 @@
     "class": "borda",
     "note": "The desktop app's install guide: reached only from Settings' apps page and Devices, both hidden with BRAND.apps",
     "edge": "apps"
+  },
+  {
+    "glob": "**/stories/**",
+    "class": "fora-da-v1",
+    "note": "Storybook stories"
+  },
+  {
+    "glob": ".gitignore",
+    "class": "interno",
+    "note": "A build output's path"
+  },
+  {
+    "glob": "AGENTS.md",
+    "class": "interno",
+    "note": "Upstream's notes for coding agents working in the repository"
+  },
+  {
+    "glob": "tools/**",
+    "class": "interno",
+    "note": "Upstream's tooling (pictures catalog, the speech helper's crate)"
+  },
+  {
+    "glob": "tools/speech-helper/NOTICE",
+    "class": "atribuicao",
+    "note": "The speech helper's licence notice"
+  },
+  {
+    "glob": "apps/web/src/components/VoiceSettings.tsx",
+    "class": "atribuicao",
+    "note": "The link to the speech helper's licence notice"
+  },
+  {
+    "glob": "apps/browser-extension/**",
+    "class": "fora-da-v1",
+    "note": "The Chromium extension: offered only from Devices and its connect dialog, hidden with BRAND.apps"
+  },
+  {
+    "glob": "packages/client/src/lib/browser-extension.ts",
+    "class": "fora-da-v1",
+    "note": "The Chromium extension's download name (see apps/browser-extension)"
+  },
+  {
+    "glob": "apps/server/src/voice-bridge/app.ts",
+    "class": "interno",
+    "note": "The voice bridge's API reference, read by the voice service"
+  },
+  {
+    "glob": "apps/web/src/lib/import-marks.ts",
+    "class": "interno",
+    "note": "The bundle source id"
+  },
+  {
+    "glob": "apps/web/src/lib/report-contexts.ts",
+    "class": "interno",
+    "note": "The desktop app's name in a problem report's context, read by whoever gets the report"
+  },
+  {
+    "glob": "apps/web/src/components/Connectors.tsx",
+    "class": "interno",
+    "note": "The bot picture's file name when saved; the picture is the brand's"
+  },
+  {
+    "glob": "apps/web/src/pages/{ConnectedTabPage,view/Said}.tsx",
+    "class": "borda",
+    "note": "The product's own avatar, by its name",
+    "edge": "avatar"
   }
 ]

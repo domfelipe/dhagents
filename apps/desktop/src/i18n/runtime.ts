@@ -1,3 +1,4 @@
+import { KEEP_KEYS, rebrandTree } from "@agenteschat/i18n/brand";
 import { loadStrings } from "@agenteschat/i18n/load";
 import { type AppLocale, DEFAULT_LOCALE, LOCALE_CODES } from "@agenteschat/i18n/locale";
 import { fillPluralGaps } from "@agenteschat/i18n/plurals";
@@ -32,7 +33,8 @@ const options = (lng: AppLocale, device: string): InitOptions => ({
 const bundleFor = async (lng: AppLocale) => {
   const [shared, desktop] = await Promise.all([loadStrings[lng](), loadDesktopLocale(lng)]);
   return {
-    bundle: { ...shared, desktop: fillPluralGaps(lng, desktop) },
+    // The shared texts get the fork's name here; the desktop's got it in loadDesktopLocale (packages/i18n/src/brand.ts).
+    bundle: { ...rebrandTree(shared, KEEP_KEYS), desktop: fillPluralGaps(lng, desktop) },
     desktop,
   };
 };
