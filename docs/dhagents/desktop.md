@@ -6,14 +6,18 @@ goes in at four places:
 | Where | What |
 | --- | --- |
 | `apps/desktop/src-tauri/src/brand.rs` | The name the app itself writes (window title, tray tooltip, a report's details line), and its silence towards upstream's servers. On in every build, off in the crate's tests. |
-| `apps/desktop/src/i18n/index.ts` | The name in every text, swapped where the texts load (`rebrandTree`), as the web app does. |
+| `apps/desktop/src/i18n/` | The name in every text, swapped where the texts load (`rebrandTree` in `index.ts`, `runtime.ts` and `strings.ts`), as the web app does. |
 | `apps/desktop/src-tauri/tauri.dhagents.conf.json` | The bundle: name, identifier, no update channel, what macOS says when it asks for the microphone. |
-| `scripts/dhagents/desktop.ts` | The build: the icon from the mark, the tray's icons with the brand's body, then `tauri build` with the config above. |
+| `scripts/dhagents/desktop.ts` | The build: the icon from the mark, the tray's icons with the brand's body, the programs the app carries (the runner, agent-browser, agent-desktop), then `tauri build` with the config above. |
 
 ```sh
 bun scripts/dhagents/desktop.ts
 # apps/desktop/src-tauri/target/release/bundle/macos/DHAgents.app
 ```
+
+A tag `dh-v*` builds it on GitHub too: the run's artifact `DHAgents-mac`, kept for 30 days
+(`gh run download <run> -n DHAgents-mac`). The nightly sync does not install it: the signature is ad hoc, so macOS asks
+for every permission again after each new build.
 
 ## What the brand's build does not do
 
