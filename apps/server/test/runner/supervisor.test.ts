@@ -755,6 +755,16 @@ test("room for a turn: root closes one idle CLI, the least recently used across 
   answer(bia, 6, { closed: true });
   expect(await browsers).toBe(true);
   expect(asks(ana)).toHaveLength(5);
+
+  // An idle Codex app-server closes only after every worker's idle Claude Code, even if used longer ago.
+  const codexLast = t.sup.reclaimBrains("ana:s1");
+  await waitFor(() => asks(ana).length === 6 && asks(bia).length === 8);
+  answer(ana, 5, { closed: false, idle: { since: 10, spare: false, codex: true } });
+  answer(bia, 7, { closed: false, idle: { since: 100, spare: false } });
+  await waitFor(() => asks(bia).length === 9);
+  answer(bia, 8, { closed: true });
+  expect(await codexLast).toBe(true);
+  expect(asks(ana)).toHaveLength(6);
   for (const [w, q] of [
     [ana, await requestOn(ana)],
     [bia, await requestOn(bia)],
@@ -1378,6 +1388,80 @@ test("worker sessions follow the server's: they end when it drops and are welcom
   await sleep(20);
   expect(ana.of("worker.state")).toHaveLength(3);
   expect(ana.of("worker.state")[2]).toMatchObject({ paused: { paused: true, until: null } });
+});
+
+test("a brain turn outlives the server's drop: the worker holds it, and its next welcomed session is asked to take it back", async () => {
+  const t = setup();
+  t.sup.boot();
+  t.sup.attach();
+  const turn = (runId: string) =>
+    ({
+      op: "brain.turn",
+      kind: "codex",
+      runId,
+      session: { id: "0193aaaa-0000-7000-8000-000000000002", resume: true },
+      prompt: "hi",
+      agent: ANA,
+    }) as MachineRequest;
+  const s = scope();
+  const run = handleRequest(t.ctx, turn("run-00000002"), s.scope);
+  await waitFor(() => t.workers.length === 1);
+  const ana = t.last(ANA.id);
+  ana.hello();
+  const q = await requestOn(ana);
+
+  // The server's socket drops: the worker's session ends, the turn doesn't, and nothing is asked while it is away.
+  t.sup.detach();
+  expect(ana.of("worker.close")).toHaveLength(1);
+  let settled = false;
+  void run.then(
+    () => (settled = true),
+    () => (settled = true),
+  );
+  ana.hello();
+  await sleep(20);
+  expect(settled).toBe(false);
+  expect(ana.of("request")).toHaveLength(1);
+
+  // The server is back: the welcomed session is asked to take the turn back, under the same id.
+  t.sup.attach();
+  expect(await requestOn(ana, 2)).toMatchObject({ id: q.id, op: "brain.turn", runId: "run-00000002", reattach: true });
+  ana.send({ type: "brain.event", runId: "run-00000002", event: { type: "text_delta", text: "still going" } });
+  await waitFor(() => s.emitted.length === 1);
+  const final = { type: "done", text: "ok" };
+  ana.send({ type: "result", id: q.id, ok: true, data: { runId: "run-00000002", final } });
+  expect(await run).toEqual({ runId: "run-00000002", final });
+
+  // A turn the worker no longer holds is a cut one (`dropped`): the server resumes it.
+  const gone = handleRequest(t.ctx, turn("run-00000003"), scope().scope);
+  const q3 = await requestOn(ana, 3);
+  t.sup.detach();
+  ana.hello();
+  t.sup.attach();
+  expect(await requestOn(ana, 4)).toMatchObject({ id: q3.id, reattach: true });
+  ana.send({ type: "result", id: q3.id, ok: false, error: { code: "not_found", message: "Not held here" } });
+  expect(await errorCode(() => gone)).toBe("dropped");
+
+  // Canceled while its worker was away: taken back only to stop it.
+  const c = scope();
+  const canceled = handleRequest(t.ctx, turn("run-00000004"), c.scope);
+  const q4 = await requestOn(ana, 5);
+  t.sup.detach();
+  c.ac.abort();
+  ana.hello();
+  t.sup.attach();
+  expect(await requestOn(ana, 6)).toMatchObject({ id: q4.id, reattach: "stop" });
+  ana.send({ type: "result", id: q4.id, ok: false, error: { code: "internal", message: "Canceled" } });
+  expect(await errorCode(() => canceled)).toBe("internal");
+
+  // Other requests still end with the session, and a worker that stops takes its turns with it.
+  const read = handleRequest(t.ctx, exec(ANA, "sleep 100"), scope().scope);
+  const lost = handleRequest(t.ctx, turn("run-00000005"), scope().scope);
+  await requestOn(ana, 8);
+  t.sup.detach();
+  expect(await errorCode(() => read)).toBe("dropped");
+  ana.crash(1);
+  expect(await errorCode(() => lost)).toBe("dropped");
 });
 
 test("pull: root fetches its own request's URL with the machine token, once, and paces the bytes to the worker", async () => {

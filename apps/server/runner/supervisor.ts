@@ -30,6 +30,7 @@ import {
 import { saysDiskFull } from "@agenteschat/adapters/redact";
 import type { AccountGrant } from "./accounts";
 import { type AgentUser, keepContainers, readAgentUsers, rootlessContainers, systemLauncher } from "./agent-users";
+import type { IdleCli } from "./brain-route";
 import { type BindPolicyOptions, ensureBrowserBindPolicy } from "./browser-bind-policy";
 import type { BrowserViews } from "./browser-views";
 import { backoffDelay } from "./connection";
@@ -68,7 +69,10 @@ import type { HostedExit } from "./tasks";
  *
  * Worker sessions follow the server's: when the socket drops, theirs end too
  * (what they ran is aborted, as in a single runner) and they say hello again,
- * to be welcomed once the server is back.
+ * to be welcomed once the server is back. A brain turn is the exception, as in a
+ * single runner (`HELD_TURN_PROTOCOL`): the worker keeps it running, and its
+ * next welcomed session is asked to take it back, so the server's reattach finds
+ * the turn still going here.
  */
 
 /**
@@ -210,11 +214,14 @@ function desktopUseOf(req: MachineRequest): WorkerDesktopUse | null {
   return BROWSER_SETUP_OPS.has(req.op) && "desktop" in req && req.desktop === true ? "browser" : null;
 }
 
+/** Which worker's idle CLI closes first: a Claude Code, then a Codex app-server, the waiting session's own last. */
+const reclaimRank = (idle: IdleCli) => (idle.spare ? 2 : idle.codex ? 1 : 0);
+
 /** The link's own frames, besides the machine protocol's. */
 /** A worker's answer to `brain.reclaim`. */
 export interface BrainReclaimed {
   closed: boolean;
-  idle?: { since: number; spare: boolean };
+  idle?: IdleCli;
   /** A peek: `spare` has an open CLI. */
   warm?: boolean;
   /** A browser peek: when the agent's browser `BrowserManager.reclaimIdle` would close was last used. */
@@ -254,8 +261,9 @@ export type WorkerLinkFrame =
   /** From the worker: its agent's Chrome is in use on the agent's desktop (`BROWSER_LEASE_MS`). */
   | { type: "browser.desktop" }
   /**
-   * To the worker: close its least recently used idle brain CLI (`BrainManager.reclaimIdle`), `spare` last, or with
-   * `browser` its agent's idle browser (`BrowserManager.reclaimIdle`); with `peek`, only say which it would.
+   * To the worker: close its least recently used idle brain CLI (`BrainManager.reclaimIdle`), `spare` last, else its
+   * idle Codex app-server (`CodexAppServers.reclaimIdle`), or with `browser` its agent's idle browser
+   * (`BrowserManager.reclaimIdle`); with `peek`, only say which it would.
    */
   | { type: "brain.reclaim"; reclaimId: string; spare?: string; peek?: boolean; browser?: boolean }
   /** From the worker: whether it closed one, or (`peek`) when the one it would close was last used. */
@@ -435,6 +443,11 @@ interface Inflight {
   upload?: { parts: Buffer[]; size: number; sent: boolean };
   /** `pull`: the file was asked for; fetched once. */
   pulling?: boolean;
+  /**
+   * A brain turn whose worker session ended under it: the worker holds the turn, so it waits for that worker's next
+   * welcomed session (`waiting`), which is asked to take it back (`asked`).
+   */
+  held?: "waiting" | "asked";
 }
 
 interface Worker {
@@ -838,7 +851,8 @@ export class Supervisor {
 
   /**
    * A brain turn found no room on the computer: one idle CLI closes, the least recently used across the workers
-   * (never one mid-turn or holding its agent's work; `spare`, the waiting turn's own session, last). Every worker
+   * (never one mid-turn or holding its agent's work; Claude Code's before Codex app-servers, `spare`, the waiting
+   * turn's own session, last: `reclaimRank`). Every worker
    * says which it would close, then they are asked in that order until one did. A worker that doesn't answer in
    * time counts as none.
    */
@@ -849,7 +863,7 @@ export class Supervisor {
     );
     const order = peeks
       .flatMap(({ w, idle }) => (idle ? [{ w, idle }] : []))
-      .sort((a, b) => Number(a.idle.spare) - Number(b.idle.spare) || a.idle.since - b.idle.since);
+      .sort((a, b) => reclaimRank(a.idle) - reclaimRank(b.idle) || a.idle.since - b.idle.since);
     for (const { w } of order) if ((await this.askBrains(w, { spare }))?.closed) return true;
     return false;
   }
@@ -1270,11 +1284,15 @@ export class Supervisor {
 
   /**
    * Whatever the worker's last session ran is gone: its requests fail, its calls go nowhere. `dropped`: the
-   * server waits for the computer and resumes an agent's turn instead of failing it. `workerGone`: the worker itself
-   * goes, with what its hosted tasks stand on.
+   * server waits for the computer and resumes an agent's turn instead of failing it. A brain turn waits instead, held
+   * by the worker for its next session (`welcome`). `workerGone`: the worker itself goes, with what its hosted tasks
+   * and turns stand on.
    */
   private endSession(w: Worker, message: string, workerGone = false) {
-    for (const e of [...w.inflight.values()]) e.settle({ ok: false, error: new RunnerError("dropped", message) });
+    for (const e of [...w.inflight.values()]) {
+      if (!workerGone && e.req.op === "brain.turn") e.held = "waiting";
+      else e.settle({ ok: false, error: new RunnerError("dropped", message) });
+    }
     for (const install of [...w.installs.values()]) install.settle(new RunnerError("internal", message));
     for (const [callId, caller] of this.calls) if (caller === w) this.calls.delete(callId);
     const gone = new RunnerError("dropped", message);
@@ -1316,6 +1334,13 @@ export class Supervisor {
     });
     const handoff = this.handoffs.get(w.user.id);
     if (handoff) this.send(w, handoff);
+    for (const [id, e] of w.inflight) {
+      if (e.held !== "waiting") continue;
+      e.held = "asked";
+      // Its run was canceled meanwhile: taken back only to stop it.
+      const reattach = e.scope.signal.aborted ? "stop" : true;
+      this.send(w, { ...e.req, type: "request", id, reattach } as ServerFrame);
+    }
   }
 
   /** The worker sees only its own agent's folders, who watches its own agent's desktop and its account. */
@@ -1363,6 +1388,9 @@ export class Supervisor {
       case "result": {
         const e = w.inflight.get(f.id);
         if (!e) return;
+        // The worker no longer holds that turn (its hold ran out, or it restarted): a cut turn, which the server resumes.
+        if (!f.ok && e.held === "asked" && f.error.code === "not_found")
+          return e.settle({ ok: false, error: new RunnerError("dropped", f.error.message) });
         // Refused by the worker: that task never started.
         if (!f.ok && e.req.op === "task.start") this.disown(e.req.taskId);
         if (f.ok && e.req.op === "browser.stream.start") w.browserStreaming = true;
@@ -1540,7 +1568,15 @@ export class Supervisor {
       const valid = typeof idle?.since === "number" && Number.isFinite(idle.since) && typeof idle.spare === "boolean";
       w.reclaims.get(typeof f.reclaimId === "string" ? f.reclaimId : "")?.({
         closed: f.closed === true,
-        ...(valid ? { idle: { since: idle.since as number, spare: idle.spare as boolean } } : {}),
+        ...(valid
+          ? {
+              idle: {
+                since: idle.since as number,
+                spare: idle.spare as boolean,
+                ...(idle.codex === true ? { codex: true } : {}),
+              },
+            }
+          : {}),
         ...(f.warm === true ? { warm: true } : {}),
         ...(typeof f.browserIdle === "number" && Number.isFinite(f.browserIdle) ? { browserIdle: f.browserIdle } : {}),
       });

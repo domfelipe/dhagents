@@ -454,9 +454,9 @@
     "note": "Upstream's tooling (pictures catalog, the speech helper's crate)"
   },
   {
-    "glob": "tools/speech-helper/NOTICE",
+    "glob": "**/NOTICE",
     "class": "atribuicao",
-    "note": "The speech helper's licence notice"
+    "note": "Licence notices keep upstream's lines"
   },
   {
     "glob": "apps/web/src/components/VoiceSettings.tsx",

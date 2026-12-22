@@ -3,6 +3,7 @@ import { selfHosted, showsAbout } from "@agenteschat/client/lib/about";
 import { can } from "@agenteschat/client/lib/permissions";
 import { personalSettingsShort, settingsSectionNameKey } from "@agenteschat/client/lib/personal-view";
 import { settingsEntry, settingsNav, teamSettings } from "@agenteschat/client/lib/settings-nav";
+import { isSurfaceLinkResult, type SurfaceLinkResult } from "@agenteschat/client/lib/surface-links";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
 import { BRAND } from "@agenteschat/i18n/brand";
 import type { IconName } from "@agenteschat/ui";
@@ -15,6 +16,7 @@ export type SettingsSection =
   | "account"
   | "appearance"
   | "notifications"
+  | "links"
   | "download"
   | "approvals"
   | "apps"
@@ -39,7 +41,8 @@ export type SettingsSection =
 
 /**
  * Every settings section with who can open it on this server, in the order the list and each entry's tabs show them:
- * an entry, then the sections its page holds (`SETTINGS_PARTS`), then what goes under Advanced.
+ * an entry, then the sections its page holds (`SETTINGS_PARTS`), then what goes under Advanced (in this order, so a
+ * section no entry holds that sits among an entry's leads Advanced, as Approvals does).
  */
 export const SETTINGS_SECTIONS: {
   id: SettingsSection;
@@ -53,10 +56,14 @@ export const SETTINGS_SECTIONS: {
   { id: "appearance", icon: "eye", allowed: () => true },
   // What reaches my devices as a notification here (ADR 0071 §8).
   { id: "notifications", icon: "bell", allowed: () => true },
+  // The outside apps linked to my account (ADR 0187, ADR 0322), where the server bridges any. The page also hides it
+  // from an account that may link none of them (`linksShown`).
+  { id: "links", icon: "link", allowed: (_o, server) => server?.surface === true },
   // The desktop app for this computer and the phone apps, for everyone: a tab of Your account.
   // Under a brand with no app of its own (BRAND.apps), neither this page nor Devices shows.
   { id: "download", icon: "download", allowed: () => BRAND.apps },
-  // Who approves for me, and whom I approve for (ADR 0139).
+  // Who approves for me, and whom I approve for (ADR 0139): set once and rarely, so no tab of Your account. Its place
+  // here, ahead of every other section Advanced lists, makes it Advanced's first line.
   { id: "approvals", icon: "approve", allowed: () => true },
   // AI apps (ADR 0119): each person connects their own, in this workspace.
   { id: "apps", icon: "link", allowed: () => true },
@@ -199,8 +206,15 @@ export const settingsSearch = (
   tab?: "accounts";
   /** Cargos, with Criar cargo open (⌘K). */
   create?: 1;
-  /** Notificações, with the outside chat app's link dialog open (ADR 0187); `asked` from the request's email. */
+  /**
+   * Contas vinculadas, with the outside chat app's link dialog open (ADR 0187); `asked` from the request's email. The
+   * same on Notificações, its old place, goes there.
+   */
   link?: 1 | "asked";
+  /** Contas vinculadas, with that surface's link dialog open (its id): where its sign-in page sends the person back. */
+  surface?: string;
+  /** With `surface`: how that sign-in ended (ADR 0322 §6). */
+  result?: SurfaceLinkResult;
   /** Conectores: the service whose page is open (a store entry's key, or a connection's). */
   service?: string;
 } => ({
@@ -219,5 +233,7 @@ export const settingsSearch = (
   tab: search.tab === "accounts" ? "accounts" : undefined,
   create: search.create === undefined ? undefined : 1,
   link: search.link === "asked" ? "asked" : search.link === undefined ? undefined : 1,
+  surface: typeof search.surface === "string" && search.surface ? search.surface : undefined,
+  result: isSurfaceLinkResult(search.result) ? search.result : undefined,
   service: typeof search.service === "string" ? search.service : undefined,
 });

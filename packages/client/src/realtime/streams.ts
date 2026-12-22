@@ -50,17 +50,6 @@ export interface RunReadEvent {
   messageIds: string[];
 }
 
-/** `run.continued`: "Continuar" under the stopped reply `messageId`; `newRunId` picks up where `runId` stopped. */
-export interface RunContinuedEvent {
-  type: "run.continued";
-  channelId: string;
-  threadId: string | null;
-  agentId?: string;
-  runId: string;
-  newRunId: string;
-  messageId: string;
-}
-
 /** `run.canceled` (expected from the backend with `POST …/runs/{id}/cancel`). */
 export interface RunCanceledEvent {
   type: "run.canceled";
@@ -511,8 +500,7 @@ type StreamEvent =
   | AgentToolProgressEvent
   | RunCanceledEvent
   | RunSteeredEvent
-  | RunReadEvent
-  | RunContinuedEvent;
+  | RunReadEvent;
 
 /**
  * A routine's background run holds no conversation: the events that say so (`background: true`)
@@ -1095,6 +1083,10 @@ export function reconcileRuns(
       ...(a.replyInThread !== undefined ? { replyInThread: a.replyInThread } : {}),
     });
   }
+  // Marked here too: its live events after a reload or a reconnect may not say so (`backgroundRun`).
+  const quiet = active.filter((a) => a.background && !s.background?.[a.runId]);
+  if (quiet.length)
+    s = { ...s, background: { ...s.background, ...Object.fromEntries(quiet.map((a) => [a.runId, true as const])) } };
   return s;
 }
 

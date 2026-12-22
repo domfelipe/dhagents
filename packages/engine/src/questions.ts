@@ -223,8 +223,15 @@ export async function impliedAddressee(
 }
 
 /** What the model hears back once the question is closed. */
-export function questionResult(q: AgentQuestionRow | undefined): { content: string; isError?: boolean } {
+export function questionResult(q: AgentQuestionRow | undefined, tool?: string): { content: string; isError?: boolean } {
   if (q?.kind === "location") return locationResult(q);
+  if (tool === "create_skill" || tool === "change_skill_scope") {
+    if (q?.status !== "answered" || !q.answer)
+      return { content: "No audience chosen. Nothing changed. Do not retry or choose for the person." };
+    return {
+      content: `The requester answered: ${q.answer}. Nothing has changed yet. Call ${tool} again with the same name and content and the scope they chose. If unclear, do not guess.`,
+    };
+  }
   if (q?.status === "answered" && q.answer !== null) return { content: `The person answered: ${q.answer}` };
   if (q?.status === "canceled") return { content: "You withdrew this question: nobody will answer it." };
   if (q?.status === "dismissed")
@@ -394,7 +401,12 @@ export async function afterReplyAnswered(deps: { db: Database; pubsub?: PubSub }
 }
 
 /** The agent withdraws its own open question (`withdraw_request`): the card closes and a run waiting on it goes on. */
-export async function withdrawQuestion(deps: { db: Database; pubsub?: PubSub }, agentId: string, questionId: string) {
+export async function withdrawQuestion(
+  deps: { db: Database; pubsub?: PubSub },
+  agentId: string,
+  questionId: string,
+  onWithdraw?: (tx: Executor) => Promise<void>,
+) {
   const withdrawn = await deps.db.transaction(async (tx) => {
     const [row] = await tx
       .update(agentQuestions)
@@ -404,6 +416,7 @@ export async function withdrawQuestion(deps: { db: Database; pubsub?: PubSub }, 
       )
       .returning();
     if (!row) return null;
+    await onWithdraw?.(tx);
     await syncQuestionMessage(tx, row, { ...questionView(row), withdrawn: true });
     await enqueue(tx, resumeJob(row));
     return row;

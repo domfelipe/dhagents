@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { and, type Database, eq, ne, rowsOf, schema, sql, tracingLogger } from "@agenteschat/db";
+import { and, eq, ne, rowsOf, schema, sql, tracingLogger } from "@agenteschat/db";
 import {
   addRunStep,
   countComposio,
@@ -138,6 +138,20 @@ const KEPT: Record<string, string[]> = {
   // A server process's own vitals: only the process writes them, from its role, its release, its snapshot's name and
   // the patterns of its routes (as registered, ids left out).
   server_processes: ["role", "version", "heap_snapshot_file", "routes.route"],
+  captcha_attempts: [
+    "org_id",
+    "agent_id",
+    "origin",
+    "provider",
+    "provider_attempt_id",
+    "state",
+    "error_class",
+    "reserved_nano_usd",
+    "actual_nano_usd",
+  ],
+  managed_captcha_policy: ["blocked_domains"],
+  // Codes only the server writes: why browser_solve ended before an attempt, and the challenge's kind.
+  captcha_outcome_days: ["reason", "kind"],
 };
 
 /** The places the proof is about: each holds a canary before any read, and after every column got one. */
@@ -888,6 +902,50 @@ beforeAll(async () => {
     reason: "canary device reason",
     expiresAt: soon,
   });
+  await db.insert(schema.managedCaptchaPolicy).values({ id: 1, blockedDomains: ["sensitive.example.com"] });
+  await db.insert(schema.captchaAttempts).values([
+    {
+      orgId,
+      agentId,
+      origin: "https://shop.example.com",
+      pageUrl: "https://shop.example.com/newsletter",
+      kind: "hcaptcha_standard",
+      sitekey: "canary-public-sitekey",
+      challengeFingerprint: "canary-fingerprint",
+      policyVersion: 1,
+      provider: "ninetile_hcaptcha",
+      providerAttemptId: "canary-provider-attempt",
+      state: "accepted",
+      actualNanoUsd: 1_000_000,
+      deadlineAt: soon,
+    },
+    {
+      orgId,
+      agentId,
+      origin: "https://shop.example.com",
+      pageUrl: "https://shop.example.com/updates",
+      kind: "recaptcha_v3",
+      sitekey: "canary-public-sitekey-v3",
+      challengeFingerprint: "canary-fingerprint-v3",
+      policyVersion: 1,
+      provider: "capmonster",
+      providerAttemptId: "canary-provider-unknown",
+      state: "submit_unknown",
+      reservedNanoUsd: 1_000_000,
+      reconciliationRequired: true,
+      deadlineAt: soon,
+    },
+  ]);
+  await db.insert(schema.captchaBudgetMonths).values({ orgId, periodStart: "2026-12-01", reservedNanoUsd: 1_000_000 });
+  await db.insert(schema.captchaOutcomeDays).values({
+    orgId,
+    agentId,
+    day: new Date().toISOString().slice(0, 10),
+    reason: "unsupported",
+    kind: "turnstile",
+    count: 2,
+  });
+  hidden.push("canary-provider-attempt", "canary-provider-unknown");
   // A member's request for help, with its words kept as on a server that lets its operator read them.
   const [asked] = await db
     .insert(schema.supportRequests)
@@ -979,6 +1037,9 @@ beforeAll(async () => {
     "/waitlist/next?limit=200",
     "/early-access/invitations?limit=200",
     `/analytics?${days}`,
+    `/analytics/captcha?${days}`,
+    "/captcha-policy",
+    "/captcha-reconciliation",
     `/analytics/connectors/github?${days}`,
     `/analytics/connectors/gmail?${days}`,
     `/analytics/work?${days}`,
@@ -1022,7 +1083,7 @@ beforeAll(async () => {
       `/orgs/${id}/runs?groupBy=error`,
       `/orgs/${id}/tool-calls?limit=200`,
       ...["tool", "agent", "outcome"].map((by) => `/orgs/${id}/tool-calls?groupBy=${by}`),
-      ...["connections", "audit", "asks", "routines", "unanswered", "support-requests"].map(
+      ...["connections", "audit", "asks", "routines", "unanswered", "support-requests", "tasks"].map(
         (list) => `/orgs/${id}/${list}?limit=200`,
       ),
       `/orgs/${id}/unanswered?summary=true`,
@@ -1052,6 +1113,7 @@ beforeAll(async () => {
     ...["approval", "question", "secret", "handoff", "consultation"].map((kind) => `/orgs/${orgId}/asks?kind=${kind}`),
     `/orgs/${orgId}/asks?runId=${run.id}&open=false`,
     `/orgs/${orgId}/routines?agentId=${agentId}`,
+    `/orgs/${orgId}/tasks?agentId=${agentId}&from=2020-01-01T00:00:00Z`,
     ...messages.map((id) => `/messages/${id}/explain`),
     `/orgs/${orgId}/timeline?channelId=${channelId}&limit=200`,
     `/orgs/${orgId}/timeline?messageId=${look}`,
@@ -1080,7 +1142,7 @@ beforeAll(async () => {
     [`/orgs/${orgId}/timeline`, 400],
     [`/orgs/${orgId}/tool-calls?runId=${UNKNOWN}`, 404],
     [`/orgs/${orgId}/tool-calls?outcome=maybe`, 400],
-    ...["connections", "audit", "asks", "routines", "support-requests", "outside-access"].map(
+    ...["connections", "audit", "asks", "routines", "support-requests", "outside-access", "tasks"].map(
       (list): Call => [`/orgs/${UNKNOWN}/${list}`, 404],
     ),
     [`/orgs/${orgId}/support-requests?cursor=nope`, 400],
