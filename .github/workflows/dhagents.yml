@@ -6,7 +6,7 @@
 #
 # check    every push to main and every pull request: the fork's brand guard, lint, typecheck, build, migrations,
 #          secret scan, boundaries.
-# backend  the backend suite, in five.
+# backend  the backend suite, in ten.
 # web      the web app, the design system, the phone and desktop apps' tests.
 # geometry the layout rules on the screens those tests reached, in four slices as ci.yml does: one runner needs an hour.
 # image    a tag dh-v*: after the four above, builds the app and backup images for linux/amd64 and publishes them
@@ -95,17 +95,17 @@ jobs:
         run: bun run check:boundaries
 
   backend:
-    name: Test (backend ${{ matrix.shard }}/5)
+    name: Test (backend ${{ matrix.shard }}/10)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       # ci.yml's paths.
       PATHS: >-
-        packages/engine/test/*.test.ts packages/adapters packages/config packages/db packages/modules
+        packages/engine/test/*.test.ts packages/adapters packages/analytics packages/config packages/db packages/modules
         packages/providers packages/client packages/i18n packages/tokens packages/setup packages/live apps/server
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,9 +113,12 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # The file every test database starts from, once, before the processes that share it.
+      - name: Database template
+        run: bun packages/db/test/warm-template.ts
       - name: Test
         timeout-minutes: 25
-        run: bun test --parallel --shard=${{ matrix.shard }}/5 $PATHS
+        run: bun test --parallel --shard=${{ matrix.shard }}/10 $PATHS
 
   web:
     name: Test (web, design system, phone, desktop)

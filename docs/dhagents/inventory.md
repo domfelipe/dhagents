@@ -26,10 +26,10 @@ Read by the client, left as upstream wrote it: the name is swapped at the edge n
 | `packages/engine/src/context.ts` | 1 | 13 | edge: prompt |
 | `packages/engine/src/email/words/**` | 14 | 1038 | edge: email |
 | `packages/i18n/src/docs.ts` | 1 | 1 | edge: help-link. docsUrl gives the brand's help page; DOCS_SITE stays for the attribution's link, DOWNLOAD_URL's entries are hidden |
-| `packages/i18n/src/en.ts` | 1 | 214 | edge: web-strings |
+| `packages/i18n/src/en.ts` | 1 | 215 | edge: web-strings |
 | `packages/i18n/src/help/**` | 14 | 829 | edge: help |
-| `packages/i18n/src/locales/**` | 24 | 5148 | edge: web-strings |
-| `packages/i18n/src/pt-BR.ts` | 1 | 214 | edge: web-strings |
+| `packages/i18n/src/locales/**` | 24 | 5172 | edge: web-strings |
+| `packages/i18n/src/pt-BR.ts` | 1 | 215 | edge: web-strings |
 | `packages/ui/src/components/HostingScene.tsx` | 1 | 1 | edge: avatar. The product's own avatar: its name is read out through Avatar's label |
 
 ## ambiente
@@ -38,11 +38,11 @@ Defaults a DHAgents install overrides in its environment file.
 
 | Rule | Files | Lines | Note |
 | --- | --- | --- | --- |
-| `.env.example` | 1 | 43 |  |
+| `.env.example` | 1 | 44 |  |
 | `deploy/backup/backup.sh` | 1 | 3 | A log line of the backup image |
 | `docker-compose.yml` | 1 | 20 | AGENTES_IMAGE and AGENTES_BACKUP_IMAGE name the DHAgents images |
 | `packages/config/src/index.ts` | 1 | 2 | EMAIL_FROM's default and upstream's own hosts |
-| `packages/config/src/schema.ts` | 1 | 37 | SOURCE_URL's default changes in task 7 |
+| `packages/config/src/schema.ts` | 1 | 38 | SOURCE_URL's default changes in task 7 |
 
 ## atribuicao
 
@@ -96,15 +96,15 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `packages/client/src/lib/server.ts` | 1 | 5 | Upstream's cloud address and the phone app's link scheme |
 | `packages/db/**` | 7 | 10 | Database function and lock names |
 | `packages/engine/scripts/**` | 1 | 1 |  |
-| `packages/engine/src/**` | 110 | 200 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
+| `packages/engine/src/**` | 110 | 201 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
 | `packages/i18n/glossary.json` | 1 | 2 | Translators' glossary |
 | `packages/i18n/src/brand.ts` | 1 | 2 | The name being swapped |
 | `packages/providers/src/**` | 2 | 2 | User agents sent to model providers |
 | `packages/ui/src/components/Logo.tsx` | 1 | 1 | Upstream's logo, drawn only with the brand off (BRAND.on draws DHAgents' mark and name) |
 | `packages/ui/src/sky/workspace.ts` | 1 | 1 | Upstream's own hosts |
 | `packages/ui/src/styles/components.css` | 1 | 2 | Style comment |
-| `scripts/**` | 6 | 7 | Build and check scripts, this scan included |
-| `tools/**` | 2 | 3 | Upstream's tooling (pictures catalog, the speech helper's crate) |
+| `scripts/**` | 4 | 4 | Build and check scripts, this scan included |
+| `tools/**` | 1 | 1 | Upstream's tooling (pictures catalog, the speech helper's crate) |
 
 ## fora-da-v1
 
@@ -124,15 +124,15 @@ Not part of what DHAgents ships in its first version.
 | `SUPPORT.md` | 1 | 1 |  |
 | `apps/browser-extension/**` | 11 | 34 | The Chromium extension: offered only from Devices and its connect dialog, hidden with BRAND.apps |
 | `**/stories/**` | 8 | 11 | Storybook stories |
-| `apps/mobile/**` | 123 | 803 | No phone app carries this brand |
-| `apps/server/runner/**` | 29 | 82 | The runner of connected computers: text for agents and for whoever connects a computer, which no client does in v1 |
-| `**/test/**` | 296 | 1490 | Tests and their fixtures |
+| `apps/mobile/**` | 121 | 805 | No phone app carries this brand |
+| `apps/server/runner/**` | 32 | 87 | The runner of connected computers: text for agents and for whoever connects a computer, which no client does in v1 |
+| `**/test/**` | 299 | 1493 | Tests and their fixtures |
 | `apps/web/src/pages/Desktop*.tsx` | 4 | 4 | Pages the desktop app opens |
 | `apps/web/src/pages/GalleryPage.tsx` | 1 | 1 | Component gallery, development only |
 | `apps/web/src/pages/LegalPage.tsx` | 1 | 1 | Page of the legal texts above |
 | `deploy/coolify/**` | 2 | 11 | Upstream's Coolify template |
 | `deploy/deploy.sh` | 1 | 2 | Upstream's deploy script |
-| `docs/**` | 102 | 312 | Upstream's decision records and design notes |
+| `docs/**` | 102 | 314 | Upstream's decision records and design notes |
 | `install.sh` | 1 | 22 | Upstream's installer |
 | `packages/client/src/lib/browser-extension.ts` | 1 | 2 | The Chromium extension's download name (see apps/browser-extension) |
 | `**/*.test.ts` | 1 | 13 | Tests |
