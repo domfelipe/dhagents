@@ -170,7 +170,7 @@ export function ConnectAiDialog(props: ConnectAiDialogProps) {
       {...(request.provider ? { provider: request.provider } : {})}
       poll={props.poll}
       onClose={props.onClose}
-      {...(props.settingUp ? {} : { onPairComputer: props.onPairComputer })}
+      onPairComputer={props.onPairComputer}
     />
   );
 }
@@ -592,7 +592,7 @@ function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairC
       search: { tab: "accounts" },
     });
   };
-  const toComputers = settingUp || !BRAND.apps ? undefined : onPairComputer;
+  const toComputers = BRAND.apps ? onPairComputer : undefined;
   const keySelect = mayAddKey && !keySaved && !failed && (
     <ProviderKeySelect
       value={draft.provider}
