@@ -59,7 +59,8 @@ for (const [dir, text] of strings) {
   writeFileSync(join(GEN, dir, "InfoPlist.strings"), rebrand(text));
 }
 
-// The two programs the app carries (ADR 0040): the runner, compiled here, and agent-browser's pinned release.
+// The programs the app carries (ADR 0040, 0258): the runner, compiled here, and the pinned releases of agent-browser
+// and of agent-desktop with its macOS helper, which upstream's own script fetches and checks.
 await $`bun build --compile --target=bun-darwin-arm64 apps/server/runner/main.ts --outfile ${join(BIN, `agentes-runner-${TRIPLE}`)}`.cwd(
   ROOT,
 );
@@ -74,6 +75,7 @@ if (!existsSync(browser) || sha(readFileSync(browser)) !== pinned) {
   writeFileSync(browser, bytes);
 }
 chmodSync(browser, 0o755);
+await $`bun apps/desktop/scripts/fetch-agent-desktop.ts ${BIN} ${TRIPLE}`.cwd(ROOT);
 
 // The server's own files, for "run it on this computer" (tauri.native.conf.json).
 const out = join(GEN, "native-out");

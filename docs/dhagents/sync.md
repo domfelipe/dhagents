@@ -1,7 +1,9 @@
 # Bringing in upstream's updates
 
-DHAgents follows [agentes.chat](https://github.com/agentes-chat/agentes-chat). Its updates come in by merge, about
-once a week. The fork is built so that a merge is clean: upstream's files stay as upstream wrote them and the brand is
+DHAgents follows [agentes.chat](https://github.com/agentes-chat/agentes-chat). Its updates come in by merge, every
+night by a script on DomHubs' Mac (ops `instalar/atualizacao/noturno.sh`), which does the routine below and stops, with
+a notification, where it needs a person: a conflict, a file the brand guard does not know, a picture that changed, a new
+workflow, a new link to upstream or its apps, a test that fails. Then the routine is done by hand from there. The fork is built so that a merge is clean: upstream's files stay as upstream wrote them and the brand is
 swapped where words and pictures leave the app (see the README's "How the fork is kept").
 
 ## Once per clone
@@ -60,7 +62,8 @@ The second line makes `.gitattributes`' `README.md merge=ours` work: the fork's 
    enabled. Before pushing, compare `ls .github/workflows` with the list in Actions and disable every workflow that is
    not `dhagents.yml`.
 
-9. **Release.** Tag `dh-vX.Y.Z` on `main`; the workflow publishes the images. On each install: set the tag in `.env`
+9. **Release.** Tag `dh-vX.Y.Z` on `main`; the workflow publishes the images (`dh-vX.Y.Z`, and `dh-vX.Y.Z-arm64` for a
+   Mac) and builds the desktop app (the run's artifact `DHAgents-mac`). On each install: set the tag in `.env`
    (`AGENTES_IMAGE`, `SOURCE_URL`, `APP_VERSION`), `docker compose pull && docker compose up -d`, check
    `/api/health` and Settings › About. Go through the screens that changed.
 
