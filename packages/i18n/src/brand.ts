@@ -57,15 +57,19 @@ const NAME = /(?<![\w@./-])agentes\.chat(?![\w/])/g;
 
 export const rebrand = (text: string): string => text.replace(NAME, BRAND.name);
 
-/** The texts that say which entry to pick in an AI app: the bare word in them is that entry's name, in every language. */
-const ENTRY_KEYS: readonly string[] = ["apps.dialog.claudeCode.step2", "apps.consent.error.app_desconhecidoHow"];
+/**
+ * The texts that say which entry to pick in an AI app: the bare word in them is that entry's name, in every language.
+ * A pattern, not a list of keys: the desktop's build takes a quoted key for a text the app shows
+ * (apps/desktop/vite-shared-strings.ts) and stops, since it carries no text of that group.
+ */
+const ENTRY_KEYS = /^apps\.(dialog\.claudeCode\.step2|consent\.error\.app_desconhecidoHow)$/;
 
 /** A copy of a tree of strings with the name swapped in every text, but for the dotted keys in `keep`. */
 export function rebrandTree<T>(tree: T, keep: readonly string[] = []): T {
   const walk = (node: unknown, path: string): unknown => {
     if (keep.includes(path)) return node;
     if (typeof node === "string")
-      return ENTRY_KEYS.includes(path) ? rebrand(node).replace(/agentes/g, BRAND.entry) : rebrand(node);
+      return ENTRY_KEYS.test(path) ? rebrand(node).replace(/agentes/g, BRAND.entry) : rebrand(node);
     if (node === null || typeof node !== "object") return node;
     const under = (key: string | number) => (path ? `${path}.${key}` : `${key}`);
     // A part with nothing to swap comes back as it is, the same object: callers compare documents by identity.

@@ -71,6 +71,10 @@ jobs:
       - name: Build web and server
         if: success() || failure()
         run: bun run build
+      # Its own checks run in the build; the rest of the app (Rust) is built on a tag only.
+      - name: Build the desktop app's windows
+        if: success() || failure()
+        run: bun run --cwd apps/desktop build
       # The timeout covers drizzle-kit asking whether a column was renamed, which it can't in CI.
       - name: Migrations are up to date with the schema
         if: success() || failure()
