@@ -12,8 +12,13 @@ import {
   hexToHsv,
   mixHex,
   rgbOf,
+  setBodyShape,
 } from "@agenteschat/ui/agent/engine";
+import { BODY_SHAPE } from "@agenteschat/ui/brand/dhagents";
 import { cityOf } from "@agenteschat/ui/timezones";
+
+// DHAgents' body. Not through brand/shape.ts: the page carries no address, and that module knows some.
+setBodyShape(BODY_SHAPE.radius, BODY_SHAPE.cut);
 
 const el = (id) => document.getElementById(id);
 const WHITE = "#ffffff";

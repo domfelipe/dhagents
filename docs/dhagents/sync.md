@@ -13,7 +13,7 @@ git remote add upstream https://github.com/agentes-chat/agentes-chat.git
 git config merge.ours.driver true
 ```
 
-The second line makes `.gitattributes`' `README.md merge=ours` work: the fork's README is kept.
+The second line makes `.gitattributes`' `merge=ours` work: the fork's README and the start page's script are kept.
 
 ## The routine
 
@@ -43,7 +43,9 @@ The second line makes `.gitattributes`' `README.md merge=ours` work: the fork's 
    question. The scan looks for `agentes.chat`, `agentes-chat` and `agenteschat`; it cannot tell the bare wordmark
    "agentes" from the Portuguese noun, so a new screen that writes the wordmark alone is found by looking at it.
 
-5. **Pictures.** `bun scripts/dhagents/icons.mjs` and `git status apps/web/brand`. No change is the usual result. A
+5. **Pictures.** `bun run sync:start-page` writes the start page's script of the agents' browser again (it carries the
+   agent engine, with the brand's body): commit it if it changed. Then `bun scripts/dhagents/icons.mjs` and
+   `git status apps/web/brand`. No change is the usual result. A
    change means upstream changed how an agent is drawn or an email picture's size: look at the new files, commit them.
    `bun test apps/web/test/dhagents-brand.test.ts` fails if upstream resized a picture the brand replaces, or added
    one outside the folders the test lists as left alone (other products' marks, a photo, four email drawings).

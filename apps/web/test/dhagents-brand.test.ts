@@ -96,6 +96,19 @@ test("every page the build copies from public/ is branded, one upstream adds lat
   rmSync(out, { recursive: true });
 });
 
+test("a bundler keeps the import that gives the agents the brand's body", () => {
+  // The import has no name to use, so a bundler drops it unless packages/ui says the module has an effect: the built
+  // app would then draw upstream's body, with every test of the source passing. The desktop's cover is the smallest
+  // page that has it. A process of its own: Bun.build finds no workspace package inside `bun test`.
+  const cover = fileURLToPath(new URL("../../desktop/src/cover/main.ts", import.meta.url));
+  const out = mkdtempSync(join(tmpdir(), "dhagents-bundle-"));
+  const built = Bun.spawnSync([process.execPath, "build", cover, "--target=browser", "--outdir", out]);
+  expect(built.stderr.toString()).not.toContain("error:");
+  const script = readFileSync(join(out, "main.js"), "utf8");
+  rmSync(out, { recursive: true });
+  expect(script).toContain("setBodyShape(BODY_SHAPE.radius, BODY_SHAPE.cut)");
+});
+
 test("the page before the app loads names only the brand", async () => {
   const html = rebrandHtml(await Bun.file(new URL("../index.html", import.meta.url)).text());
   expect(html.match(/agentes\.chat/g)).toBeNull();

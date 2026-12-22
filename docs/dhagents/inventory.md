@@ -96,7 +96,7 @@ Not read by the client: identifiers, protocol names, key derivation, API referen
 | `packages/client/src/lib/server.ts` | 1 | 5 | Upstream's cloud address and the phone app's link scheme |
 | `packages/db/**` | 7 | 10 | Database function and lock names |
 | `packages/engine/scripts/**` | 1 | 1 |  |
-| `packages/engine/src/**` | 112 | 202 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
+| `packages/engine/src/**` | 110 | 200 | Tool descriptions and answers agents read, key derivation, user agents, deep links. What an agent calls the product comes from its instructions (edge: prompt) |
 | `packages/i18n/glossary.json` | 1 | 2 | Translators' glossary |
 | `packages/i18n/src/brand.ts` | 1 | 2 | The name being swapped |
 | `packages/providers/src/**` | 2 | 2 | User agents sent to model providers |

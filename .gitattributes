@@ -9,3 +9,5 @@ packages/db/migrations/meta/*.json text eol=lf
 # `git config merge.ours.driver true` once (docs/dhagents/sync.md). Upstream's pictures in apps/web/public stay
 # upstream's and take its changes: the brand's are in apps/web/brand.
 README.md merge=ours
+# Generated from the agent engine, which the brand changes: kept in a merge, then written again (the same page, step 5).
+apps/server/runner/assets/start/start.js.txt merge=ours
