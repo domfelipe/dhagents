@@ -760,7 +760,13 @@ export function chromeLaunchArgs(
     ...(lang ? [`--lang=${lang}`] : []),
     ...(privateNetwork && proxy.length === 0 ? ["--force-webrtc-ip-handling-policy=disable_non_proxied_udp"] : []),
     ...proxy,
-    ...(typeof page === "string" ? [startPage && page === "about:blank" ? pathToFileURL(startPage).href : page] : page),
+    // Headless Chrome takes one page at most: given more it exits with 13 ("Multiple targets are not supported in
+    // headless mode", chrome_main.cc). The others open once it runs (`openBehind`).
+    ...(typeof page === "string"
+      ? [startPage && page === "about:blank" ? pathToFileURL(startPage).href : page]
+      : headed
+        ? page
+        : page.slice(0, 1)),
   ];
 }
 
@@ -1004,6 +1010,9 @@ function listenerUids(port: number): number[] | null {
 export const portTakenText = (port: number) =>
   `Another program on this computer listens on port ${port}, which this agent's browser needs. Move that program to another port or stop it (sudo ss -tlnp 'sport = :${port}' shows which), then try again.`;
 
+/** What headless Chrome prints as it exits with 13 when its command line names more than one page. */
+const HEADLESS_MANY_PAGES = /Multiple targets are not supported in headless mode/;
+
 /**
  * Starts Chrome and waits for its debugging port (Chrome writes it to
  * `<profile>/DevToolsActivePort` with `--remote-debugging-port=0`, its
@@ -1096,7 +1105,9 @@ export async function launchChrome(
         detail,
         [],
         inUse,
-        chromeExitCause(child.exitCode, child.signalCode),
+        HEADLESS_MANY_PAGES.test(output)
+          ? `Google Chrome refused to open several pages at once without a window (${exit}). Nothing is wrong with Chrome: try again, the agent's browser now starts on one page.`
+          : chromeExitCause(child.exitCode, child.signalCode),
       );
     }
     // Chromium writes DevToolsActivePort only for port 0. For a fixed, preguarded
@@ -3817,8 +3828,10 @@ export class BrowserManager {
       await this.clearStaleLock(profile);
       // A Chrome that only restarts or moves to or from the desktop keeps to its one page.
       const reopened = running || profileSession ? null : this.reopenedTabs(profile, allowed);
+      // The tabs this start opens: none once a start on them failed (`launch`).
+      let opening = reopened;
       const lang = session.agent.lang && LANG_TAG.test(session.agent.lang) ? session.agent.lang : undefined;
-      const launch = async (on: ChromeDisplay | null) => {
+      const launchOn = async (on: ChromeDisplay | null) => {
         prepareProfile(profile, path.join(session.folder, "downloads"), lang);
         const startPage = this.opts.startPageDirectory
           ? path.join(this.opts.startPageDirectory, START_FILE)
@@ -3830,7 +3843,8 @@ export class BrowserManager {
           process.platform,
           lang,
           on !== null,
-          reopened ?? page,
+          // One page on Chrome's command line (headless Chrome exits given more); the others open behind it.
+          opening?.[0] ?? page,
           this.opts.fixedPorts?.cdp ?? 0,
           startPage,
           this.opts.privateNetwork?.(),
@@ -3860,6 +3874,15 @@ export class BrowserManager {
           throw err;
         }
       };
+      // A start on the kept tabs that fails tries once more on the one page without them: a tab Chrome can't open never
+      // keeps the agent's browser from starting. Missing libraries or a held profile fail that one just the same.
+      const launch = (on: ChromeDisplay | null) =>
+        launchOn(on).catch((err: unknown) => {
+          if (!opening || !(err instanceof ChromeStartError) || err.missing.length > 0 || err.profile) throw err;
+          this.opts.log(`the browser of ${agent.handle} didn't start on its kept tabs: it starts without them`);
+          opening = null;
+          return launchOn(on);
+        });
       let chrome: OwnChrome;
       try {
         chrome = await launch(where).catch((err: unknown) => {
@@ -3928,6 +3951,7 @@ export class BrowserManager {
         this.changed();
       });
       await this.countTraffic(session, chrome);
+      if (opening && opening.length > 1) await this.openBehind(chrome, opening.slice(1));
       this.mark(setup, "launch", startedAt);
       return chrome;
     })();
@@ -5100,6 +5124,33 @@ export class BrowserManager {
     } catch {
       // It stays where it is: on the desktop, behind whatever is in front.
       return false;
+    }
+  }
+
+  /**
+   * The tabs a computer that restarted had, opened behind the one Chrome started on, which stays in front. Not on
+   * Chrome's command line: headless Chrome closes at once when it is given more than one page. One that doesn't open
+   * is left out; the agent's browser runs all the same.
+   */
+  private async openBehind(chrome: OwnChrome, urls: readonly string[]) {
+    const at = `http://127.0.0.1:${chrome.port}/json`;
+    const call = (p: string, method = "GET") =>
+      (this.opts.fetch ?? fetch)(`${at}/${p}`, {
+        method,
+        redirect: "error",
+        signal: AbortSignal.timeout(QUICK_TIMEOUT_MS),
+      });
+    try {
+      const targets = (await (await call("list")).json()) as unknown;
+      const first = Array.isArray(targets)
+        ? targets.find((t): t is { id: string } => isRecord(t) && t.type === "page" && typeof t.id === "string")?.id
+        : undefined;
+      if (!first) return;
+      // Chrome takes a new tab only by PUT.
+      for (const url of urls) await call(`new?${encodeURIComponent(url)}`, "PUT").catch(() => undefined);
+      await call(`activate/${encodeURIComponent(first)}`);
+    } catch {
+      // Chrome runs on its first page; the others are lost, as a start without them would be.
     }
   }
 

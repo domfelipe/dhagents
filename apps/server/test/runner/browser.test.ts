@@ -1347,6 +1347,12 @@ test("a normal Chrome user agent for the platform, and the whole launch line per
     expect(a.some((x) => x.startsWith("--load-extension"))).toBe(false);
   }
   expect(chromeLaunchArgs(null, "/p", "linux", null).some((a) => a.startsWith("--user-agent"))).toBe(false);
+  // Headless Chrome exits with 13 given more than one page: only the first goes on its command line.
+  const two = ["https://a.example/", "https://b.example/"];
+  const headless = chromeLaunchArgs(version, "/p", "darwin", null, false, two);
+  expect(headless.at(-1)).toBe("https://a.example/");
+  expect(headless).not.toContain("https://b.example/");
+  expect(chromeLaunchArgs(version, "/p", "linux", null, true, two).slice(-2)).toEqual(two);
 });
 
 /** Starts a fake Chrome that runs `body` (sh) and exits; what `launchChrome` threw. */
@@ -1414,6 +1420,14 @@ test.if(posix)(
     expect(err.detail).toContain("version 'GLIBC_2.38' not found");
     err = await failedStart("kill -SEGV $$");
     expect(err.message).toBe("Chrome closed while starting (signal SIGSEGV)");
+
+    // Headless Chrome given more than one page: the real cause, never "update Chrome".
+    err = await failedStart(
+      `echo "[1223/112849.123:ERROR:chrome_main.cc(204)] Multiple targets are not supported in headless mode." >&2; exit 13`,
+    );
+    expect(err.message).toBe("Chrome closed while starting (exit 13)");
+    expect(err.why).toStartWith("Google Chrome refused to open several pages at once without a window (exit 13).");
+    expect(err.why).not.toContain("Update Google Chrome");
   },
 );
 
@@ -4212,20 +4226,29 @@ test.if(posix)(
   },
 );
 
-/** Chrome's `/json` endpoint for `targets` (most recently active first): `close/<id>` closes one. */
+/**
+ * Chrome's `/json` endpoint for `targets` (most recently active first): `close/<id>` closes one, `new?<url>` opens one in
+ * front, `activate/<id>` brings one there.
+ */
 function jsonTargets(targets: { id: string; url: string; title?: string }[]) {
   const closed: string[] = [];
+  const opened: string[] = [];
   const fetch = (async (url: string) => {
     if (url.endsWith("/json/list")) {
       return new Response(
         JSON.stringify(targets.filter((t) => !closed.includes(t.id)).map((t) => ({ type: "page", ...t }))),
       );
     }
-    const id = /\/json\/close\/(.+)$/.exec(url)?.[1];
-    if (id) closed.push(decodeURIComponent(id));
-    return new Response("Target is closing");
+    const [, call, arg = ""] = /\/json\/(new\?|close\/|activate\/)(.+)$/.exec(url) ?? [];
+    const what = decodeURIComponent(arg);
+    if (call === "close/") closed.push(what);
+    if (call === "activate/") targets.unshift(...targets.splice(targets.findIndex((t) => t.id === what) >>> 0, 1));
+    if (call !== "new?") return new Response("Target is closing");
+    opened.push(what);
+    targets.unshift({ id: `NEW-${opened.length}`, url: what });
+    return new Response(JSON.stringify(targets[0]));
   }) as unknown as typeof globalThis.fetch;
-  return { targets, closed, fetch };
+  return { targets, closed, opened, fetch };
 }
 
 test.if(posix)(
@@ -4314,11 +4337,15 @@ test.if(posix)(
       boot = "boot-b";
       await t.act("open", ["https://shop.example.com/cart"]);
       const tidy = ["https://shop.example.com/cart", ...sites.slice(0, 7).map((s) => s.url)];
+      // Chrome starts on one page, and the others open in its window: headless Chrome closes at once given more
+      // ("Multiple targets are not supported in headless mode", exit 13). The first one stays in front.
       const args = chromes.started[1]?.args ?? [];
-      expect(args.slice(-8)).toEqual(tidy);
-      expect(args.at(-9)).toStartWith("--");
+      expect(args.at(-1)).toBe(tidy[0] as string);
+      expect(args.at(-2)).toStartWith("--");
+      expect(json.opened).toEqual(tidy.slice(1));
+      expect(json.targets[0]?.id).toBe("CUR");
       // The tabs Chrome saved itself never come back beside them.
-      expect(chromes.started[1]?.tabs).toEqual(tidy.slice(-1));
+      expect(chromes.started[1]?.tabs).toEqual(tidy.slice(0, 1));
       expect(logs.join("\n")).not.toContain("site0.example");
 
       // Opened again once: the next start on this boot is the start page, as always.
@@ -4449,6 +4476,57 @@ test.if(posix)(
       expect(chromes.started[2]?.args.at(-2)).toStartWith("--");
       expect(chromes.started[2]?.args.at(-1)).toBe("https://ok.example/");
       expect(existsSync(record)).toBe(false);
+    } finally {
+      devtools.stop();
+    }
+  },
+);
+
+test.if(posix)(
+  "after a restart with two tabs kept, a start Chrome refuses on them starts again on its one page, and the record goes",
+  async () => {
+    const devtools = fakeDevtools([]);
+    try {
+      const logs: string[] = [];
+      const tried: string[][] = [];
+      const chromes = chromesAt(devtools);
+      const json = jsonTargets([]);
+      const t = setup({
+        fetch: json.fetch,
+        log: (l) => logs.push(l),
+        // As headless Chrome did with both on its command line (exit 13): it refuses any start that opens a kept tab.
+        startChrome: async (exe, args, profile) => {
+          tried.push(args);
+          if (args.some((a) => a.startsWith("https://"))) {
+            throw new ChromeStartError(
+              "Chrome closed while starting (exit 13)",
+              "Multiple targets are not supported in headless mode.",
+            );
+          }
+          return chromes.start(exe, args, profile);
+        },
+        bootId: () => "boot-b",
+      });
+      const profile = path.join(await t.folder(), ".agentes", "browser");
+      mkdirSync(profile, { recursive: true });
+      const record = path.join(profile, "agentes-tabs.json");
+      writeFileSync(
+        record,
+        JSON.stringify({ urls: ["https://bank.example/login", "https://books.example/login"], boot: "boot-a" }),
+      );
+
+      expect(await t.act("open", ["https://example.com/"])).toMatchObject({ success: true });
+      expect(tried).toHaveLength(2);
+      // Never two pages on Chrome's command line; the second start has none of the kept tabs.
+      expect(tried[0]?.filter((a) => a.startsWith("https://"))).toEqual(["https://bank.example/login"]);
+      expect(tried[1]?.at(-1)).toMatch(/^file:\/\/.+\/agentes-start\.html$/);
+      expect(tried[1]?.some((a) => a.startsWith("https://"))).toBe(false);
+      expect(json.opened).toEqual([]);
+      // The kept tabs went; what the record holds now is this boot's tabs (none here).
+      expect(JSON.parse(readFileSync(record, "utf8"))).toEqual({ urls: [], boot: "boot-b" });
+      expect(logs.some((l) => l.includes("didn't start on its kept tabs"))).toBe(true);
+      // The addresses never go in the log.
+      expect(logs.join("\n")).not.toContain("bank.example");
     } finally {
       devtools.stop();
     }
