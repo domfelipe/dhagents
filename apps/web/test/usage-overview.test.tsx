@@ -76,7 +76,7 @@ test("Uso comes first: the answer, then how much was used by account, model and 
   // A bar for each window, the shortest first: what is left, in the account's tone, and when it renews.
   expect(bars(shared)).toEqual(["5 horas: 38% livre, renova em 2 h", "Semana: 59% livre, renova em 3 d"]);
   expect(shared.querySelectorAll("[role=meter][data-toned]")).toHaveLength(2);
-  expect(text(shared)).toMatch(/96% · ≈ US\$ 76,00 · \d+ respostas/);
+  expect(text(shared)).toMatch(/96% · ≈ US\$ 76,00 · \d{1,3}(?:\.\d{3})* respostas/);
   expect(shared.querySelector(".uso-acc__lead i")).toBeTruthy();
   // One the period didn't use keeps its limits, in no tone of the chart's.
   const chatgpt = within(accounts).getByRole("button", { name: /^ChatGPT/ });
