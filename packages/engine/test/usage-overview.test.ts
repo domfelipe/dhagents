@@ -276,23 +276,28 @@ test("with a plan as the answer, the API's line says where its month ends at thi
     .set({ brain: "model", machineId: null, brainAccountId: null, monthlyBudgetNanoUsd: 10_000_000_000 })
     .where(eq(schema.agents.id, atlas.id));
   const now = new Date();
+  // Half the budget's pace, on whatever day: a fixed $1 outruns the plan in a month's first days, and the API is then
+  // the answer.
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  const spentNanoUsd = Math.round((5e9 * (now.getTime() - start)) / (end - start));
   await f.db
     .insert(schema.agentBudgetPeriods)
-    .values({ orgId: f.org.id, agentId: atlas.id, periodStart: budgetPeriodOf(now), spentNanoUsd: 1e9 })
+    .values({ orgId: f.org.id, agentId: atlas.id, periodStart: budgetPeriodOf(now), spentNanoUsd })
     .onConflictDoUpdate({
       target: [schema.agentBudgetPeriods.agentId, schema.agentBudgetPeriods.periodStart],
-      set: { spentNanoUsd: 1e9 },
+      set: { spentNanoUsd },
     });
 
   const view = await orgUsageOverview(f.db, f.owner.id, f.org.id, "month", now);
   expect(view.outlook).toMatchObject({ kind: "plan" });
   const api = view.api;
   expect(api?.agents.map((a) => a.name)).toEqual(["Atlas"]);
-  expect(api?.percent).toBeCloseTo(10, 0);
+  expect(api?.percent).toBeCloseTo(spentNanoUsd / 1e8, 0);
   // What was spent only grows by the month's end, and a pace that ends under the budget never reaches it.
   expect(api?.ends).toBeGreaterThanOrEqual(api?.percent ?? 0);
-  if ((api?.ends ?? 0) < 100) expect(api?.full).toBeNull();
-  else expect(Date.parse(api?.full ?? "")).toBeGreaterThan(Date.now() - HOUR);
+  expect(api?.ends).toBeLessThan(100);
+  expect(api?.full).toBeNull();
 });
 
 test("an account no agent thinks with now still shows its limits under the other accounts", async () => {
