@@ -594,7 +594,11 @@ describe("calls in a conversation", () => {
     await click(screen().getByRole("button", { name: "Entrar" }));
     const mark = within(stage()).getByRole("img", { name: /O tempo de voz deste mês acabou/ });
     expect(mark.getAttribute("title")).toContain("Ada continua ouvindo");
-    expect(mark.getAttribute("title")).toContain("1 de janeiro");
+    // The first of next month, whatever month the test runs in.
+    const now = new Date();
+    const back = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+    const date = new Intl.DateTimeFormat("pt-BR", { month: "long", day: "numeric", timeZone: "UTC" }).format(back);
+    expect(mark.getAttribute("title")).toContain(`A voz volta em ${date}.`);
   });
 
   test("an agent waiting for its voice reads as joining in a moment, never as full", async () => {
